@@ -17,6 +17,7 @@ coverage-report/
 # Tests and coverage
 coverage/
 infection/
+test-matrix.log
 
 # Laravel specific
 .env
