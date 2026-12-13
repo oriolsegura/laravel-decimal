@@ -569,7 +569,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     public function floor(): self
     {
-        return $this->truncate();
+        return $this->negate()->ceil()->negate();
     }
 
     public function ceil(): self

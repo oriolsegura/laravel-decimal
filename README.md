@@ -152,9 +152,11 @@ And these are the implemented methods for comparisons:
 
 Support is also given for truncation and rounding:
 
-- `truncate(int $scale = 0)` (alias: `floor`)
+- `truncate(int $scale = 0)`
 - `round(int $scale = 0)`
-- `roundUp(int $scale = 0)` (alias: `ceil`)
+- `roundUp(int $scale = 0)`
+- `floor()`
+- `ceil()`
 
 ### Operate with Collections
 
