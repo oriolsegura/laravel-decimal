@@ -209,6 +209,14 @@ class DecimalTest extends TestCase
         Decimal::from('10.5')->roundUp(-1);
     }
 
+    public function test_floor_values_correctly(): void
+    {
+        $this->assertSame('2', Decimal::from('2.7')->floor()->toString());
+        $this->assertSame('-3', Decimal::from('-2.7')->floor()->toString());
+        $this->assertSame('-1', Decimal::from('-0.1')->floor()->toString());
+        $this->assertSame('-2', Decimal::from('-2')->floor()->toString());
+    }
+
     public function test_exception_messages(): void
     {
         $this->assertSame('Attempt to divide by zero', (new DivisionByZeroException())->getMessage());
