@@ -37,7 +37,8 @@
         "test-c-html": "vendor/bin/phpunit --coverage-html coverage-report/",
         "test-i": "vendor/bin/infection --ansi",
         "test-matrix": "bash scripts/test-matrix.sh",
-        "format": "vendor/bin/pint --ansi"
+        "format": "vendor/bin/pint --ansi",
+        "lint": "vendor/bin/pint --test --ansi"
     },
     "autoload": {
         "psr-4": {

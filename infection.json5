@@ -8,7 +8,10 @@
     "threads": "max",
     "logs": {
         "text": "infection/.log",
-        "html": "infection/index.html"
+        "html": "infection/index.html",
+        "stryker": {
+            "report": "master"
+        }
     },
     "mutators": {
         "@default": true

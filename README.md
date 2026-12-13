@@ -1,10 +1,13 @@
 # Laravel Decimal
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/oriolsegura/laravel-decimal.svg?style=flat-square)](https://packagist.org/packages/oriolsegura/laravel-decimal)
-[![Tests](https://img.shields.io/github/actions/workflow/status/oriolsegura/laravel-decimal/tests.yml?branch=master&label=tests&style=flat-square)](https://github.com/oriolsegura/laravel-decimal/actions)
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/oriolsegura/laravel-decimal.svg?style=flat-square&color=blue)](https://packagist.org/packages/oriolsegura/laravel-decimal)
+![PHP Version](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4?style=flat-square&logo=php&logoColor=white)
+![Laravel Version](https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-FF2D20?style=flat-square&logo=laravel)
+![License](https://img.shields.io/packagist/l/oriolsegura/laravel-decimal.svg?style=flat-square)
+[![Tests](https://img.shields.io/github/actions/workflow/status/oriolsegura/laravel-decimal/tests.yml?style=flat-square&branch=master&label=tests)](https://github.com/oriolsegura/laravel-decimal/actions)
+[![Code Coverage](https://img.shields.io/codecov/c/github/oriolsegura/laravel-decimal?style=flat-square&logo=codecov)](https://codecov.io/gh/oriolsegura/laravel-decimal)
+[![Mutation testing badge](https://img.shields.io/endpoint?style=flat-square&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2Foriolsegura%2Flaravel-decimal%2Fmaster)](https://dashboard.stryker-mutator.io/reports/github.com/oriolsegura/laravel-decimal/master)
 [![Total Downloads](https://img.shields.io/packagist/dt/oriolsegura/laravel-decimal.svg?style=flat-square)](https://packagist.org/packages/oriolsegura/laravel-decimal)
-[![License](https://img.shields.io/packagist/l/oriolsegura/laravel-decimal.svg?style=flat-square)](https://packagist.org/packages/oriolsegura/laravel-decimal)
-[![PHP Version](https://img.shields.io/packagist/php-v/oriolsegura/laravel-decimal?style=flat-square)](https://packagist.org/packages/oriolsegura/laravel-decimal)
 
 **A lightweight, immutable Value Object for high-precision decimal arithmetic in Laravel.**
 
