@@ -34,6 +34,7 @@
         "test": "vendor/bin/phpunit",
         "test-f": "vendor/bin/phpunit --filter",
         "test-c": "vendor/bin/phpunit --coverage-text",
+        "test-c-html": "vendor/bin/phpunit --coverage-html coverage-report/",
         "test-i": "vendor/bin/infection --ansi",
         "format": "vendor/bin/pint --ansi"
     },
