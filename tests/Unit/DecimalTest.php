@@ -263,4 +263,21 @@ class DecimalTest extends TestCase
 
         $this->assertSame('23.25', $base->mul(2, '1.5', Decimal::from('3.10'))->toString());
     }
+
+    public function test_it_enforces_canonical_decimal_representation(): void
+    {
+        $this->assertSame('123', Decimal::from('000123')->toString());
+        $this->assertSame('-123.45', Decimal::from('-000123.4500')->toString());
+        $this->assertSame('0', Decimal::from('-0.000')->toString());
+        $this->assertSame('0', Decimal::from('-0')->abs()->toString());
+
+        $a = Decimal::from('001.00');
+        $b = Decimal::from('1');
+
+        $this->assertTrue($a->equals($b));
+        $this->assertTrue($a == $b);
+
+        $this->assertSame('1', $a->toString());
+        $this->assertSame('1', $b->toString());
+    }
 }
