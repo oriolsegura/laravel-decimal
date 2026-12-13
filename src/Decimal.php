@@ -65,9 +65,9 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     }
 
     /**
-     * Parse and validate the input value.
+     * Validate and normalize a decimal into its canonical representation.
      *
-     * @return array{0: string, 1: int} Returns [string value, int scale]
+     * @return array{0: string, 1: int}
      *
      * @throws WrongDecimalFormatException
      */
@@ -77,24 +77,31 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
             return [(string) $value, 0];
         }
 
-        $value = ltrim(trim($value), '+');
+        $value = trim($value);
 
-        if (! preg_match('/^(-?\d+)(?:\.(\d+))?$/', $value, $matches)) {
+        if (! preg_match('/\A([+-]?)([0-9]+)(?:\.([0-9]+))?\z/', $value, $matches)) {
             throw new WrongDecimalFormatException($value);
         }
 
-        // There is no decimal part
-        if (! isset($matches[2])) {
-            return [$matches[1], 0];
+        $integer  = ltrim($matches[2], '0');
+        $fraction = rtrim($matches[3] ?? '', '0');
+
+        if ($integer === '') {
+            $integer = '0';
         }
 
-        $fraction = rtrim($matches[2], '0');
-
-        if ($fraction === '') {
-            return [$matches[1], 0];
+        if ($integer === '0' && $fraction === '') {
+            return ['0', 0];
         }
 
-        return ["$matches[1].$fraction", strlen($fraction)];
+        $prefix = $matches[1] === '-' ? '-' : '';
+        $scale  = strlen($fraction);
+
+        if ($scale === 0) {
+            return [$prefix . $integer, 0];
+        }
+
+        return [$prefix . $integer . '.' . $fraction, $scale];
     }
 
     /**
