@@ -5,6 +5,7 @@
 ![Laravel Version](https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-FF2D20?style=flat-square&logo=laravel)
 ![License](https://img.shields.io/packagist/l/oriolsegura/laravel-decimal.svg?style=flat-square)
 [![Tests](https://img.shields.io/github/actions/workflow/status/oriolsegura/laravel-decimal/tests.yml?style=flat-square&branch=master&label=tests)](https://github.com/oriolsegura/laravel-decimal/actions)
+[![Code Coverage](https://img.shields.io/codecov/c/github/oriolsegura/laravel-decimal?style=flat-square&logo=codecov)](https://codecov.io/gh/oriolsegura/laravel-decimal)
 [![Mutation testing badge](https://img.shields.io/endpoint?style=flat-square&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2Foriolsegura%2Flaravel-decimal%2Fmaster)](https://dashboard.stryker-mutator.io/reports/github.com/oriolsegura/laravel-decimal/master)
 [![Total Downloads](https://img.shields.io/packagist/dt/oriolsegura/laravel-decimal.svg?style=flat-square)](https://packagist.org/packages/oriolsegura/laravel-decimal)
 

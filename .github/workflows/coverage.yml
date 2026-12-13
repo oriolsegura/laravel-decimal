@@ -1,0 +1,85 @@
+name: Code Coverage
+
+on:
+  pull_request:
+    branches:
+      - master
+      - dev
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    name: Code Coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: bcmath, pdo_sqlite
+          coverage: pcov
+          tools: composer:v2
+
+      - name: Remove unrelated development dependencies
+        run: |
+          composer remove --dev \
+            laravel/pint \
+            infection/infection \
+            --no-update \
+            --no-interaction
+
+      - name: Force Laravel version
+        run: |
+          composer require --dev \
+            "laravel/framework:^13.0" \
+            "orchestra/testbench:^11.0" \
+            --no-update \
+            --no-interaction
+
+      - name: Install dependencies
+        run: |
+          composer update \
+            --prefer-dist \
+            --prefer-stable \
+            --no-interaction \
+            --no-progress
+
+      - name: Generate coverage report
+        run: |
+          vendor/bin/phpunit \
+            --coverage-text \
+            --coverage-clover=coverage.xml
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.xml
+          retention-days: 7
+
+      - name: Publish coverage to Codecov
+        if: github.ref == 'refs/heads/master'
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage.xml
+          disable_search: true
+          fail_ci_if_error: true
