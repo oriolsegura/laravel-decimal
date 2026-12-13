@@ -1,0 +1,54 @@
+name: Mutation Testing
+
+on:
+  pull_request:
+    branches:
+      - master
+      - dev
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mutation:
+    name: Mutation Testing
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: bcmath, pdo_sqlite
+          coverage: xdebug
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: |
+          composer update \
+            --prefer-dist \
+            --prefer-stable \
+            --no-interaction \
+            --no-progress
+
+      - name: Execute mutation testing
+        if: github.event_name == 'pull_request'
+        run: vendor/bin/infection --threads=4 --no-progress
+
+      - name: Execute and publish mutation testing
+        if: github.event_name != 'pull_request'
+        env:
+          INFECTION_DASHBOARD_API_KEY: ${{ secrets.INFECTION_DASHBOARD_API_KEY }}
+        run: vendor/bin/infection --threads=4 --no-progress

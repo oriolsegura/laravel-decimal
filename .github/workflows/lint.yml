@@ -1,0 +1,59 @@
+name: Code Style
+
+on:
+  pull_request:
+    branches:
+      - master
+      - dev
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Code Style
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: bcmath
+          coverage: none
+          tools: composer:v2
+
+      - name: Remove unrelated development dependencies
+        run: |
+          composer remove --dev \
+            phpunit/phpunit \
+            orchestra/testbench \
+            infection/infection \
+            --no-update \
+            --no-interaction
+
+      - name: Install dependencies
+        run: |
+          composer update \
+            --prefer-dist \
+            --prefer-stable \
+            --no-interaction \
+            --no-progress
+
+      - name: Check code style
+        run: vendor/bin/pint --test
