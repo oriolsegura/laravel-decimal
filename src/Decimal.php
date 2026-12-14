@@ -124,7 +124,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
      */
     public static function zero(): self
     {
-        return self::from(0);
+        return new self('0', 0);
     }
 
     /**
@@ -549,7 +549,16 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     public function negate(): self
     {
-        return $this->times('-1');
+        if ($this->isZero()) {
+            return $this;
+        }
+
+        return new self(
+            $this->isNegative()
+                ? substr($this->value, 1)
+                : '-' . $this->value,
+            $this->scale,
+        );
     }
 
     public function neg(): self
