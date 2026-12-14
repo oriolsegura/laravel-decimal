@@ -265,22 +265,42 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     public function isPositive(): bool
     {
-        return $this->gte(self::zero());
+        return $this->gt(self::zero());
     }
 
     public function isNegative(): bool
     {
+        return $this->lt(self::zero());
+    }
+
+    public function isPositiveOrZero(): bool
+    {
+        return $this->gte(self::zero());
+    }
+
+    public function isNegativeOrZero(): bool
+    {
         return $this->lte(self::zero());
+    }
+
+    public function isNonNegative(): bool
+    {
+        return $this->isPositiveOrZero();
+    }
+
+    public function isNonPositive(): bool
+    {
+        return $this->isNegativeOrZero();
     }
 
     public function isStrictlyPositive(): bool
     {
-        return $this->gt(self::zero());
+        return $this->isPositive();
     }
 
     public function isStrictlyNegative(): bool
     {
-        return $this->lt(self::zero());
+        return $this->isNegative();
     }
 
     public static function min(self|int|string $value, self|int|string ...$values): self
