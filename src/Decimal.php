@@ -607,7 +607,10 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         return self::from(bcadd($this->value, $modifier, $scale));
     }
 
-    public function roundUp(int $scale = 0): self
+    /**
+     * @throws ScaleCannotBeNegativeException
+     */
+    public function ceil(int $scale = 0): self
     {
         if ($scale < 0) {
             throw new ScaleCannotBeNegativeException($scale);
@@ -625,14 +628,23 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         };
     }
 
-    public function floor(): self
+    /**
+     * @throws ScaleCannotBeNegativeException
+     */
+    public function floor(int $scale = 0): self
     {
-        return $this->negate()->ceil()->negate();
+        return $this->negate()->ceil(scale: $scale)->negate();
     }
 
-    public function ceil(): self
+    /**
+     * @throws ScaleCannotBeNegativeException
+     *
+     * @deprecated Use ceil() instead.
+     */
+    public function roundUp(int $scale = 0): self
     {
         return $this->roundUp();
+        return $this->ceil(scale: $scale);
     }
 
     // ──────────────────────────────

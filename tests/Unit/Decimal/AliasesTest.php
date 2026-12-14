@@ -41,7 +41,8 @@ final class AliasesTest extends TestCase
         yield 'inv with explicit scale' => ['inv', 'inverse', '6', [2]];
         yield 'reciprocal with explicit scale' => ['reciprocal', 'inverse', '6', [2]];
         yield 'neg with default arguments' => ['neg', 'negate', '5', []];
-        yield 'ceil with default arguments' => ['ceil', 'roundUp', '5.2', []];
+        yield 'round up with default scale' => ['roundUp', 'ceil', '5.2', []];
+        yield 'round up with explicit scale' => ['roundUp', 'ceil', '5.21', ['scale' => 1]];
     }
 
     #[Test]
