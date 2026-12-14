@@ -25,8 +25,8 @@ final class ComparisonTest extends TestCase
     {
         $decimal = Decimal::from(10);
 
-        self::assertTrue($decimal->ne(5));
-        self::assertFalse($decimal->ne('10.00'));
+        self::assertTrue($decimal->doesNotEqual(5));
+        self::assertFalse($decimal->doesNotEqual('10.00'));
     }
 
     #[Test]
@@ -41,8 +41,9 @@ final class ComparisonTest extends TestCase
         self::assertFalse($ten->gt(10));
 
         self::assertTrue($five->lt($ten));
-        self::assertTrue($five->lte($ten));
-        self::assertTrue($five->lte(5));
+        self::assertTrue($five->lessThanOrEqual($ten));
+        self::assertTrue($five->lessThanOrEqual('5.00'));
+        self::assertFalse($ten->lessThanOrEqual($five));
         self::assertFalse($five->lt(5));
     }
 

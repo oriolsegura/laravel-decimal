@@ -124,7 +124,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
      */
     public static function zero(): self
     {
-        return self::from(0);
+        return new self('0', 0);
     }
 
     /**
@@ -162,7 +162,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     }
 
     // ──────────────────────────────
-    // Getters
+    // Accessors
     // ──────────────────────────────
 
     public function getScale(): int
@@ -208,14 +208,25 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         return ! $this->eq($other);
     }
 
-    public function notEquals(self|int|string $other): bool
+    public function doesNotEqual(self|int|string $other): bool
     {
         return $this->ne($other);
     }
 
+    /**
+     * @deprecated Use doesNotEqual() instead.
+     */
+    public function notEquals(self|int|string $other): bool
+    {
+        return $this->doesNotEqual($other);
+    }
+
+    /**
+     * @deprecated Use doesNotEqual() to compare values or minus() to subtract.
+     */
     public function diff(self|int|string $other): bool
     {
-        return $this->ne($other);
+        return $this->doesNotEqual($other);
     }
 
     public function gt(self|int|string $other): bool
@@ -253,51 +264,65 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         return $this->cmp($other) <= 0;
     }
 
-    public function lessThanEqual(self|int|string $other): bool
+    public function lessThanOrEqual(self|int|string $other): bool
     {
         return $this->lte($other);
     }
 
+    /**
+     * @deprecated Use lessThanOrEqual() instead.
+     */
+    public function lessThanEqual(self|int|string $other): bool
+    {
+        return $this->lessThanOrEqual($other);
+    }
+
     public function isZero(): bool
     {
-        return $this->cmp(self::zero()) === 0;
+        return $this->value === '0';
     }
 
     public function isPositive(): bool
     {
-        return $this->gt(self::zero());
+        return ! $this->isZero() && ! $this->isNegative();
     }
 
     public function isNegative(): bool
     {
-        return $this->lt(self::zero());
-    }
-
-    public function isPositiveOrZero(): bool
-    {
-        return $this->gte(self::zero());
-    }
-
-    public function isNegativeOrZero(): bool
-    {
-        return $this->lte(self::zero());
+        return $this->value[0] === '-';
     }
 
     public function isNonNegative(): bool
     {
-        return $this->isPositiveOrZero();
+        return ! $this->isNegative();
     }
 
     public function isNonPositive(): bool
     {
-        return $this->isNegativeOrZero();
+        return ! $this->isPositive();
     }
 
+    public function isPositiveOrZero(): bool
+    {
+        return $this->isNonNegative();
+    }
+
+    public function isNegativeOrZero(): bool
+    {
+        return $this->isNonPositive();
+    }
+
+    /**
+     * @deprecated Use isPositive() instead.
+     */
     public function isStrictlyPositive(): bool
     {
         return $this->isPositive();
     }
 
+    /**
+     * @deprecated Use isNegative() instead.
+     */
     public function isStrictlyNegative(): bool
     {
         return $this->isNegative();
@@ -334,7 +359,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     }
 
     // ──────────────────────────────
-    // Arithmetics
+    // Arithmetic Operations
     // ──────────────────────────────
 
     public function plus(self|int|string $other, self|int|string ...$others): self
@@ -419,9 +444,10 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
      * Divide the current value by another value.
      * If no scale is provided, it uses an automatic scale equal to the maximum of the two operands scales,
      * ensuring this is also at least 12 decimal places to ensure precision.
-     * If scale is provided, it applies Half-Up Rounding.
+     * It always applies Half-Up Rounding.
      *
      * @throws DivisionByZeroException
+     * @throws ScaleCannotBeNegativeException
      */
     public function dividedBy(self|int|string $other, null|int $scale = null): self
     {
@@ -452,6 +478,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     /**
      * @throws DivisionByZeroException
+     * @throws ScaleCannotBeNegativeException
      */
     public function div(self|int|string $other, null|int $scale = null): self
     {
@@ -459,7 +486,9 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     }
 
     /**
-     * Get the modulus of the division. Its sign matches the dividend's ($this).
+     * Return the remainder of a division truncated towards zero.
+     *
+     * A non-zero remainder has the same sign as the dividend.
      *
      * @throws DivisionByZeroException
      */
@@ -495,11 +524,12 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     }
 
     // ──────────────────────────────
-    // Special Operations
+    // Unary Operations
     // ──────────────────────────────
 
     /**
      * @throws DivisionByZeroException
+     * @throws ScaleCannotBeNegativeException
      */
     public function inverse(null|int $scale = null): self
     {
@@ -508,6 +538,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     /**
      * @throws DivisionByZeroException
+     * @throws ScaleCannotBeNegativeException
      */
     public function inv(null|int $scale = null): self
     {
@@ -516,6 +547,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     /**
      * @throws DivisionByZeroException
+     * @throws ScaleCannotBeNegativeException
      */
     public function reciprocal(null|int $scale = null): self
     {
@@ -524,7 +556,16 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     public function negate(): self
     {
-        return $this->times('-1');
+        if ($this->isZero()) {
+            return $this;
+        }
+
+        return new self(
+            $this->isNegative()
+                ? substr($this->value, 1)
+                : '-' . $this->value,
+            $this->scale,
+        );
     }
 
     public function neg(): self
@@ -534,7 +575,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     public function abs(): self
     {
-        if ($this->isStrictlyNegative()) {
+        if ($this->isNegative()) {
             return $this->negate();
         }
 
@@ -545,6 +586,11 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     // Rounding & Truncation
     // ──────────────────────────────
 
+    /**
+     * Round towards zero at the given scale.
+     *
+     * @throws ScaleCannotBeNegativeException
+     */
     public function truncate(int $scale = 0): self
     {
         if ($scale < 0) {
@@ -554,6 +600,11 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         return self::from(bcadd($this->value, '0', $scale));
     }
 
+    /**
+     * Round to the given scale using Half-Up Rounding.
+     *
+     * @throws ScaleCannotBeNegativeException
+     */
     public function round(int $scale = 0): self
     {
         if ($scale < 0) {
@@ -566,14 +617,19 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
         $modifier = '0.' . str_repeat('0', $scale) . '5';
 
-        if (str_starts_with($this->value, '-')) {
+        if ($this->isNegative()) {
             return self::from(bcsub($this->value, $modifier, $scale));
         }
 
         return self::from(bcadd($this->value, $modifier, $scale));
     }
 
-    public function roundUp(int $scale = 0): self
+    /**
+     * Round towards positive infinity at the given scale.
+     *
+     * @throws ScaleCannotBeNegativeException
+     */
+    public function ceil(int $scale = 0): self
     {
         if ($scale < 0) {
             throw new ScaleCannotBeNegativeException($scale);
@@ -591,18 +647,28 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         };
     }
 
-    public function floor(): self
+    /**
+     * Round towards negative infinity at the given scale.
+     *
+     * @throws ScaleCannotBeNegativeException
+     */
+    public function floor(int $scale = 0): self
     {
-        return $this->negate()->ceil()->negate();
+        return $this->negate()->ceil(scale: $scale)->negate();
     }
 
-    public function ceil(): self
+    /**
+     * @throws ScaleCannotBeNegativeException
+     *
+     * @deprecated Use ceil() instead.
+     */
+    public function roundUp(int $scale = 0): self
     {
-        return $this->roundUp();
+        return $this->ceil(scale: $scale);
     }
 
     // ──────────────────────────────
-    // Checks & Converters
+    // Type Predicates & Conversions
     // ──────────────────────────────
 
     /**
@@ -637,7 +703,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     /**
      * Convert the value to a native PHP float.
      *
-     * @warning Precision is likely to be lost due to IEEE 754 limitations.
+     * @warning Precision is likely to be lost due to IEEE 754 limitations. It may overflow or underflow for very large or very small values.
      */
     public function toFloat(): float
     {

@@ -49,13 +49,13 @@ final class RoundingTest extends TestCase
     }
 
     #[Test]
-    #[DataProvider('roundUpProvider')]
-    public function round_up_rounds_toward_positive_infinity(string $value, array $arguments, string $expected): void
+    #[DataProvider('ceilProvider')]
+    public function ceil_rounds_toward_positive_infinity(string $value, array $arguments, string $expected): void
     {
-        self::assertSame($expected, Decimal::from($value)->roundUp(...$arguments)->toString());
+        self::assertSame($expected, Decimal::from($value)->ceil(...$arguments)->toString());
     }
 
-    public static function roundUpProvider(): iterable
+    public static function ceilProvider(): iterable
     {
         yield 'positive to integer' => ['12.01', [0], '13'];
         yield 'positive fraction' => ['12.341', [2], '12.35'];
@@ -72,18 +72,23 @@ final class RoundingTest extends TestCase
 
     #[Test]
     #[DataProvider('floorProvider')]
-    public function floor_rounds_toward_negative_infinity(string $value, string $expected): void
+    public function floor_rounds_toward_negative_infinity(string $value, array $arguments, string $expected): void
     {
-        self::assertSame($expected, Decimal::from($value)->floor()->toString());
+        self::assertSame($expected, Decimal::from($value)->floor(...$arguments)->toString());
     }
 
     public static function floorProvider(): iterable
     {
-        yield 'positive fraction' => ['2.7', '2'];
-        yield 'negative fraction' => ['-2.7', '-3'];
-        yield 'negative fraction near zero' => ['-0.1', '-1'];
-        yield 'negative integer' => ['-2', '-2'];
-        yield 'positive fraction above five' => ['5.7', '5'];
+        yield 'positive fraction at default scale' => ['2.7', [], '2'];
+        yield 'negative fraction at default scale' => ['-2.7', [], '-3'];
+        yield 'negative fraction near zero' => ['-0.1', [], '-1'];
+        yield 'negative integer' => ['-2', [], '-2'];
+        yield 'positive fraction with explicit zero scale' => ['5.7', ['scale' => 0], '5'];
+        yield 'positive fraction at scale two' => ['12.349', ['scale' => 2], '12.34'];
+        yield 'negative fraction at scale two' => ['-12.341', ['scale' => 2], '-12.35'];
+        yield 'negative fraction smaller than the scale increment' => ['-0.001', ['scale' => 2], '-0.01'];
+        yield 'exact value at the requested scale' => ['-12.34', ['scale' => 2], '-12.34'];
+        yield 'requested scale exceeds input scale' => ['12.3', ['scale' => 4], '12.3'];
     }
 
     #[Test]
@@ -99,8 +104,8 @@ final class RoundingTest extends TestCase
     {
         yield 'round at equal scale' => ['round', 2];
         yield 'round at greater scale' => ['round', 5];
-        yield 'roundUp at equal scale' => ['roundUp', 2];
-        yield 'roundUp at greater scale' => ['roundUp', 5];
+        yield 'ceil at equal scale' => ['ceil', 2];
+        yield 'ceil at greater scale' => ['ceil', 5];
     }
 
     #[Test]
@@ -116,6 +121,7 @@ final class RoundingTest extends TestCase
     {
         yield 'truncate' => ['truncate'];
         yield 'round' => ['round'];
-        yield 'round up' => ['roundUp'];
+        yield 'ceil' => ['ceil'];
+        yield 'floor' => ['floor'];
     }
 }

@@ -7,6 +7,9 @@ namespace OriolSegura\Decimal\Tests\Fixtures\Models;
 use Illuminate\Database\Eloquent\Model;
 use OriolSegura\Decimal\Decimal;
 
+/**
+ * @property Decimal|null $price_decimal
+ */
 final class Product extends Model
 {
     public $timestamps = false;
