@@ -208,14 +208,25 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         return ! $this->eq($other);
     }
 
-    public function notEquals(self|int|string $other): bool
+    public function doesNotEqual(self|int|string $other): bool
     {
         return $this->ne($other);
     }
 
+    /**
+     * @deprecated Use doesNotEqual() instead.
+     */
+    public function notEquals(self|int|string $other): bool
+    {
+        return $this->doesNotEqual($other);
+    }
+
+    /**
+     * @deprecated Use doesNotEqual() to compare values or minus() to subtract.
+     */
     public function diff(self|int|string $other): bool
     {
-        return $this->ne($other);
+        return $this->doesNotEqual($other);
     }
 
     public function gt(self|int|string $other): bool
@@ -253,9 +264,17 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         return $this->cmp($other) <= 0;
     }
 
-    public function lessThanEqual(self|int|string $other): bool
+    public function lessThanOrEqual(self|int|string $other): bool
     {
         return $this->lte($other);
+    }
+
+    /**
+     * @deprecated Use lessThanOrEqual() instead.
+     */
+    public function lessThanEqual(self|int|string $other): bool
+    {
+        return $this->lessThanOrEqual($other);
     }
 
     public function isZero(): bool

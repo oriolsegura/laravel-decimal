@@ -55,15 +55,21 @@ final class AliasesTest extends TestCase
 
     public static function comparisonAliasProvider(): iterable
     {
-        yield 'compare for equal operands' => ['compare', 'cmp', '10', 10];
-        yield 'compare for greater left operand' => ['compare', 'cmp', '10', 5];
-        yield 'compare for smaller left operand' => ['compare', 'cmp', '5', 10];
-        yield 'equals for equal operands' => ['equals', 'eq', '10', 10];
-        yield 'notequals for greater left operand' => ['notEquals', 'ne', '10', 5];
-        yield 'diff for greater left operand' => ['diff', 'ne', '10', 5];
-        yield 'greaterthan for greater left operand' => ['greaterThan', 'gt', '10', 5];
-        yield 'greaterthanorequal for equal operands' => ['greaterThanOrEqual', 'gte', '10', 10];
-        yield 'lessthan for smaller left operand' => ['lessThan', 'lt', '5', 10];
-        yield 'lessthanequal for smaller left operand' => ['lessThanEqual', 'lte', '5', 10];
+        yield 'cmp for equal operands' => ['cmp', 'compare', '10', 10];
+        yield 'cmp for greater left operand' => ['cmp', 'compare', '10', 5];
+        yield 'cmp for smaller left operand' => ['cmp', 'compare', '5', 10];
+        yield 'eq for equal operands' => ['eq', 'equals', '10', 10];
+        yield 'ne for different operands' => ['ne', 'doesNotEqual', '10', 5];
+        yield 'ne for equal operands' => ['ne', 'doesNotEqual', '10', 10];
+        yield 'legacy not equals for different operands' => ['notEquals', 'doesNotEqual', '10', 5];
+        yield 'legacy not equals for equal operands' => ['notEquals', 'doesNotEqual', '10', 10];
+        yield 'diff for different operands' => ['diff', 'doesNotEqual', '10', 5];
+        yield 'diff for equal operands' => ['diff', 'doesNotEqual', '10', 10];
+        yield 'gt for greater left operand' => ['gt', 'greaterThan', '10', 5];
+        yield 'gte for equal operands' => ['gte', 'greaterThanOrEqual', '10', 10];
+        yield 'lt for smaller left operand' => ['lt', 'lessThan', '5', 10];
+        yield 'lte for smaller left operand' => ['lte', 'lessThanOrEqual', '5', 10];
+        yield 'legacy inclusive comparison for smaller left operand' => ['lessThanEqual', 'lessThanOrEqual', '5', 10];
+        yield 'legacy inclusive comparison for equal operands' => ['lessThanEqual', 'lessThanOrEqual', '10', 10];
     }
 }
