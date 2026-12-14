@@ -10,6 +10,8 @@ use Illuminate\Contracts\Database\Eloquent\SerializesCastableAttributes;
 use Illuminate\Database\Eloquent\Model;
 use JsonSerializable;
 use OriolSegura\Decimal\Exceptions\DivisionByZeroException;
+use OriolSegura\Decimal\Exceptions\FractionalValueException;
+use OriolSegura\Decimal\Exceptions\IntegerOverflowException;
 use OriolSegura\Decimal\Exceptions\InvalidExpressionException;
 use OriolSegura\Decimal\Exceptions\ScaleCannotBeNegativeException;
 use OriolSegura\Decimal\Exceptions\UnknownMathematicalOperatorException;
@@ -594,12 +596,21 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     }
 
     /**
-     * Convert the value to a native PHP integer.
+     * Convert a whole number within the native PHP integer range.
      *
-     * @warning This may result in data loss or overflow if the value exceeds PHP_INT_MAX.
+     * @throws FractionalValueException If the value has a fractional part.
+     * @throws IntegerOverflowException If the value is outside the native PHP integer range.
      */
     public function toInt(): int
     {
+        if (! $this->isInteger()) {
+            throw new FractionalValueException($this->value);
+        }
+
+        if ($this->lt(PHP_INT_MIN) || $this->gt(PHP_INT_MAX)) {
+            throw new IntegerOverflowException($this->value);
+        }
+
         return (int) $this->value;
     }
 
