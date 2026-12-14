@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OriolSegura\Decimal\Tests\Unit\Exceptions;
+
+use OriolSegura\Decimal\Decimal;
+use OriolSegura\Decimal\Exceptions\DivisionByZeroException;
+use OriolSegura\Decimal\Exceptions\InvalidExpressionException;
+use OriolSegura\Decimal\Exceptions\ScaleCannotBeNegativeException;
+use OriolSegura\Decimal\Exceptions\UnknownMathematicalOperatorException;
+use OriolSegura\Decimal\Exceptions\WrongDecimalFormatException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+
+final class ExceptionMessagesTest extends TestCase
+{
+    #[Test]
+    #[DataProvider('exceptionMessageProvider')]
+    public function exceptions_describe_the_failure(string $exception, array $arguments, string $expected): void
+    {
+        self::assertSame($expected, (new $exception(...$arguments))->getMessage());
+    }
+
+    public static function exceptionMessageProvider(): iterable
+    {
+        yield 'division by zero' => [DivisionByZeroException::class, [], 'Attempt to divide by zero'];
+        yield 'invalid expression' => [InvalidExpressionException::class, [], 'Invalid mathematical expression'];
+        yield 'unsupported operator' => [UnknownMathematicalOperatorException::class, ['%'], 'Unknown operator: %'];
+        yield 'repeated unary minus' => [UnknownMathematicalOperatorException::class, ['--5'], 'Unknown operator: --5'];
+        yield 'negative scale' => [ScaleCannotBeNegativeException::class, [-5], 'Scale cannot be negative: -5'];
+        yield 'array input' => [WrongDecimalFormatException::class, [['a']], 'Wrong decimal format given: [array]'];
+        yield 'false input' => [WrongDecimalFormatException::class, [false], 'Wrong decimal format given: []'];
+    }
+
+    #[Test]
+    #[DataProvider('invalidDecimalProvider')]
+    public function invalid_decimal_messages_include_the_input(string $value): void
+    {
+        $this->expectException(WrongDecimalFormatException::class);
+        $this->expectExceptionMessageMatches('/^Wrong decimal format given: \[' . preg_quote($value, '/') . '\]$/');
+
+        Decimal::from($value);
+    }
+
+    public static function invalidDecimalProvider(): iterable
+    {
+        yield 'nonnumeric input' => ['abc'];
+        yield 'invalid leading characters' => ['abc1.23'];
+        yield 'invalid trailing characters' => ['1.23abc'];
+    }
+}
