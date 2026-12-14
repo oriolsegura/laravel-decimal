@@ -417,13 +417,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
             return $this;
         }
 
-        if (is_null($scale)) {
-            return self::from(bcdiv(
-                $this->value,
-                $other->value,
-                scale: max($this->scale, $other->scale, DIV_SCALE),
-            ));
-        }
+        $scale ??= max($this->scale, $other->scale, DIV_SCALE);
 
         $result = bcdiv(
             $this->value,
