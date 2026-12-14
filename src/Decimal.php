@@ -139,7 +139,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
             public function set(Model $model, string $key, mixed $value, array $attributes): null|string
             {
-                return is_null($value) ? null : (string) $value;
+                return is_null($value) ? null : Decimal::from($value)->toString();
             }
 
             public function serialize(Model $model, string $key, mixed $value, array $attributes): null|string
