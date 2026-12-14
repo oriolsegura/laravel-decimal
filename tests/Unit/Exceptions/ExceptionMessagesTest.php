@@ -6,6 +6,8 @@ namespace OriolSegura\Decimal\Tests\Unit\Exceptions;
 
 use OriolSegura\Decimal\Decimal;
 use OriolSegura\Decimal\Exceptions\DivisionByZeroException;
+use OriolSegura\Decimal\Exceptions\FractionalValueException;
+use OriolSegura\Decimal\Exceptions\IntegerOverflowException;
 use OriolSegura\Decimal\Exceptions\InvalidExpressionException;
 use OriolSegura\Decimal\Exceptions\ScaleCannotBeNegativeException;
 use OriolSegura\Decimal\Exceptions\UnknownMathematicalOperatorException;
@@ -26,6 +28,8 @@ final class ExceptionMessagesTest extends TestCase
     public static function exceptionMessageProvider(): iterable
     {
         yield 'division by zero' => [DivisionByZeroException::class, [], 'Attempt to divide by zero'];
+        yield 'fractional value' => [FractionalValueException::class, ['1.3'], 'Cannot convert a fractional decimal to an integer: 1.3'];
+        yield 'integer overflow' => [IntegerOverflowException::class, ['big_number'], 'Decimal is outside the native PHP integer range: big_number'];
         yield 'invalid expression' => [InvalidExpressionException::class, [], 'Invalid mathematical expression'];
         yield 'unsupported operator' => [UnknownMathematicalOperatorException::class, ['%'], 'Unknown operator: %'];
         yield 'repeated unary minus' => [UnknownMathematicalOperatorException::class, ['--5'], 'Unknown operator: --5'];
