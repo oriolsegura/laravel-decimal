@@ -56,7 +56,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: bcmath, pdo_sqlite
+          extensions: bcmath, mbstring, pdo_sqlite
           coverage: none
           tools: composer:v2
 
