@@ -18,8 +18,6 @@ use OriolSegura\Decimal\Exceptions\UnknownMathematicalOperatorException;
 use OriolSegura\Decimal\Exceptions\WrongDecimalFormatException;
 use Stringable;
 
-use const OriolSegura\DIV_SCALE;
-
 /**
  * @author Oriol Segura <oriol.segura.nino@gmail.com>
  *
@@ -442,38 +440,38 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     /**
      * Divide the current value by another value.
-     * If no scale is provided, it uses an automatic scale equal to the maximum of the two operands scales,
-     * ensuring this is also at least 12 decimal places to ensure precision.
-     * It always applies Half-Up Rounding.
+     *
+     * When no scale is provided:
+     * - Terminating decimal expansions are represented exactly.
+     * - Non-terminating decimal expansions are rounded using
+     *   a magnitude-aware automatic scale.
+     *
+     * When a scale is explicitly provided, the result is
+     * rounded to that scale using Half-Up Rounding.
+     *
+     * @throws DivisionByZeroException
+     * @throws ScaleCannotBeNegativeException
+     */
+    /**
+     * Divide the current value by another value.
+     *
+     * When no scale is provided, terminating decimal expansions
+     * are represented exactly and non-terminating expansions
+     * are rounded using a magnitude-aware automatic scale.
+     *
+     * When a scale is explicitly provided, the result is
+     * rounded using Half-Up Rounding.
      *
      * @throws DivisionByZeroException
      * @throws ScaleCannotBeNegativeException
      */
     public function dividedBy(self|int|string $other, null|int $scale = null): self
     {
-        if ($scale < 0) {
-            throw new ScaleCannotBeNegativeException($scale);
-        }
-
-        $other = self::from($other);
-
-        if ($other->isZero()) {
-            throw new DivisionByZeroException;
-        }
-
-        if ($other->eq('1') && (is_null($scale) || $scale >= $this->scale)) {
-            return $this;
-        }
-
-        $scale ??= max($this->scale, $other->scale, DIV_SCALE);
-
-        $result = bcdiv(
-            $this->value,
-            $other->value,
-            scale: $scale + 1,
+        return (new DecimalDivider)->divide(
+            $this,
+            self::from($other),
+            scale: $scale,
         );
-
-        return self::from($result)->round(scale: $scale);
     }
 
     /**

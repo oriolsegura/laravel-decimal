@@ -19,9 +19,18 @@ if (! function_exists(__NAMESPACE__ . '\\sum')) {
     }
 }
 
+if (! defined(__NAMESPACE__ . '\\DIV_PRECISION')) {
+    /**
+     * Minimum significant-digit precision for automatic
+     * division of non-terminating decimal quotients.
+     */
+    define(__NAMESPACE__ . '\\DIV_PRECISION', 12);
+}
+
 if (! defined(__NAMESPACE__ . '\\DIV_SCALE')) {
     /**
-     * Minimum scale used for Decimal divisions.
+     * Minimum fractional scale for automatic
+     * division of non-terminating decimal quotients.
      */
     define(__NAMESPACE__ . '\\DIV_SCALE', 12);
 }
