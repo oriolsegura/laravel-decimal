@@ -6,6 +6,7 @@ namespace OriolSegura\Decimal;
 
 use Illuminate\Contracts\Database\Eloquent\Castable;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+use Illuminate\Contracts\Database\Eloquent\SerializesCastableAttributes;
 use Illuminate\Database\Eloquent\Model;
 use JsonSerializable;
 use OriolSegura\Decimal\Exceptions\DivisionByZeroException;
@@ -129,7 +130,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
      */
     public static function castUsing(array $arguments): CastsAttributes
     {
-        return new class implements CastsAttributes
+        return new class implements CastsAttributes, SerializesCastableAttributes
         {
             public function get(Model $model, string $key, mixed $value, array $attributes): null|Decimal
             {
