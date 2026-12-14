@@ -7,6 +7,7 @@ namespace OriolSegura\Decimal\Tests\Unit;
 use OriolSegura\Decimal\Decimal;
 use OriolSegura\Decimal\Exceptions\DivisionByZeroException;
 use OriolSegura\Decimal\Exceptions\ScaleCannotBeNegativeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 use const OriolSegura\DIV_SCALE;
@@ -162,5 +163,132 @@ class DecimalDivisionTest extends TestCase
     {
         $this->expectException(ScaleCannotBeNegativeException::class);
         Decimal::from('10.5')->dividedBy(0, scale: -1);
+    }
+
+    public function test_inverse_applies_half_up_rounding(): void
+    {
+        $decimal = Decimal::from(6);
+
+        self::assertSame(
+            '0.166666666667',
+            $decimal->inverse()->toString(),
+        );
+
+        self::assertSame(
+            $decimal->inverse(scale: DIV_SCALE)->toString(),
+            $decimal->inverse()->toString(),
+        );
+    }
+
+    #[DataProvider('automaticDivisionProvider')]
+    public function test_automatic_division_applies_half_up_rounding(
+        string $dividend,
+        string $divisor,
+        string $expected,
+    ): void {
+        $result = Decimal::from($dividend)->dividedBy($divisor);
+
+        self::assertSame($expected, $result->toString());
+    }
+
+    #[DataProvider('divisionScaleConsistencyProvider')]
+    public function test_automatic_and_explicit_division_are_consistent(
+        string $dividend,
+        string $divisor,
+    ): void {
+        $dividend = Decimal::from($dividend);
+        $divisor  = Decimal::from($divisor);
+
+        $scale = max(
+            $dividend->getScale(),
+            $divisor->getScale(),
+            DIV_SCALE,
+        );
+
+        $automatic = $dividend->dividedBy($divisor);
+        $explicit  = $dividend->dividedBy($divisor, scale: $scale);
+
+        self::assertSame(
+            $explicit->toString(),
+            $automatic->toString(),
+        );
+
+        self::assertSame(
+            $explicit->getScale(),
+            $automatic->getScale(),
+        );
+    }
+
+    public static function automaticDivisionProvider(): iterable
+    {
+        yield 'round down' => [
+            '1', '3', '0.333333333333',
+        ];
+
+        yield 'round up' => [
+            '2', '3', '0.666666666667',
+        ];
+
+        yield 'round up one sixth' => [
+            '1', '6', '0.166666666667',
+        ];
+
+        yield 'negative dividend' => [
+            '-2', '3', '-0.666666666667',
+        ];
+
+        yield 'negative divisor' => [
+            '2', '-3', '-0.666666666667',
+        ];
+
+        yield 'both operands negative' => [
+            '-2', '-3', '0.666666666667',
+        ];
+
+        yield 'exact division' => [
+            '1', '8', '0.125',
+        ];
+
+        yield 'integer result' => [
+            '10', '2', '5',
+        ];
+
+        yield 'zero dividend' => [
+            '0', '3', '0',
+        ];
+
+        yield 'exact rounding midpoint' => [
+            '1', '2000000000000', '0.000000000001',
+        ];
+
+        yield 'negative rounding midpoint' => [
+            '-1', '2000000000000', '-0.000000000001',
+        ];
+
+        yield 'below rounding midpoint' => [
+            '1', '3000000000000', '0',
+        ];
+
+        yield 'rounding carry' => [
+            '1999999999999', '2000000000000', '1',
+        ];
+    }
+
+    public static function divisionScaleConsistencyProvider(): iterable
+    {
+        yield ['1', '3'];
+        yield ['2', '3'];
+        yield ['-2', '3'];
+        yield ['2', '-3'];
+        yield ['-2', '-3'];
+        yield ['1', '6'];
+        yield ['1', '7'];
+        yield ['1', '8'];
+        yield ['0', '3'];
+        yield ['123.45', '1'];
+        yield ['123.45', '0.7'];
+        yield ['0.000000000000001', '3'];
+        yield ['1', '0.000000000000001'];
+        yield ['12345678901234567890.123456789', '7'];
     }
 }
