@@ -143,10 +143,10 @@ And these are the implemented methods for comparisons:
 - `lt(self|int|string $other)` (alias: `lessThan`)
 - `lte(self|int|string $other)` (alias: `lessThanOrEqual`)
 - `isZero()`
-- `isPositive()`
-- `isNegative()`
-- `isStrictlyPositive()`
-- `isStrictlyNegative()`
+- `isPositive()` / `isStrictlyPositive()`
+- `isNegative()` / `isStrictlyNegative()`
+- `isPositiveOrZero()` / `isNonNegative()`
+- `isNegativeOrZero()` / `isNonPositive()`
 - static: `min(self|int|string $other, self|int|string ...$values)`
 - static: `max(self|int|string $other, self|int|string ...$values)`
 
@@ -157,6 +157,19 @@ Support is also given for truncation and rounding:
 - `roundUp(int $scale = 0)`
 - `floor()`
 - `ceil()`
+
+### Migrating sign predicates in the next major release
+
+`isPositive()` now means greater than zero, and `isNegative()` means less than zero. Both return `false` for zero, including inputs such as `'-0.000'`.
+
+If your code relied on zero being included, use these replacements when upgrading.
+
+| Previous call | Replacement that includes zero |
+| --- | --- |
+| `$decimal->isPositive()` | `$decimal->isPositiveOrZero()` or `$decimal->isNonNegative()` |
+| `$decimal->isNegative()` | `$decimal->isNegativeOrZero()` or `$decimal->isNonPositive()` |
+
+`isStrictlyPositive()` and `isStrictlyNegative()` are still available and keep their original behavior.
 
 ### Operate with Collections
 
