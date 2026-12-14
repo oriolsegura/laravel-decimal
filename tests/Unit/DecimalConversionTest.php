@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace OriolSegura\Decimal\Tests\Unit;
 
 use OriolSegura\Decimal\Decimal;
+use OriolSegura\Decimal\Exceptions\FractionalValueException;
+use OriolSegura\Decimal\Exceptions\IntegerOverflowException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class DecimalConversionTest extends TestCase
@@ -27,14 +30,49 @@ class DecimalConversionTest extends TestCase
 
     public function test_it_converts_to_native_integer(): void
     {
-        $d = Decimal::from('123');
-        $this->assertSame(123, $d->toInt());
+        $this->assertSame(123, Decimal::from('123')->toInt());
+        $this->assertSame(-123, Decimal::from('-123')->toInt());
+        $this->assertSame(123, Decimal::from('123.000')->toInt());
+        $this->assertSame(0, Decimal::zero()->toInt());
+        $this->assertSame(PHP_INT_MAX, Decimal::from(PHP_INT_MAX)->toInt());
+        $this->assertSame(PHP_INT_MIN, Decimal::from(PHP_INT_MIN)->toInt());
+    }
 
-        $d2 = Decimal::from('12.99');
-        $this->assertSame(12, $d2->toInt());
+    #[DataProvider('fractionalValues')]
+    public function test_it_rejects_fractional_values(string $value): void
+    {
+        $this->expectException(FractionalValueException::class);
 
-        $d3 = Decimal::from('-5.5');
-        $this->assertSame(-5, $d3->toInt());
+        Decimal::from($value)->toInt();
+    }
+
+    public static function fractionalValues(): array
+    {
+        return [
+            ['123.45'],
+            ['-123.45'],
+            [PHP_INT_MAX . '.00000000000000000001'],
+        ];
+    }
+
+    public function test_it_rejects_values_above_the_native_integer_range(): void
+    {
+        $this->expectException(IntegerOverflowException::class);
+
+        Decimal::from(PHP_INT_MAX)->plus(1)->toInt();
+    }
+
+    public function test_it_rejects_values_below_the_native_integer_range(): void
+    {
+        $this->expectException(IntegerOverflowException::class);
+
+        Decimal::from(PHP_INT_MIN)->minus(1)->toInt();
+    }
+
+    public function test_it_converts_to_native_integer_after_explicit_truncation(): void
+    {
+        $this->assertSame(12, Decimal::from('12.99')->truncate()->toInt());
+        $this->assertSame(-5, Decimal::from('-5.5')->truncate()->toInt());
     }
 
     public function test_it_converts_to_native_float(): void
