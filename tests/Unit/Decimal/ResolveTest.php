@@ -25,6 +25,7 @@ final class ResolveTest extends TestCase
         yield 'addition' => ['1 + 2', '3'];
         yield 'fractional subtraction' => ['10 - 4.5', '5.5'];
         yield 'multiplication before addition' => ['2 + 3 * 4', '14'];
+        yield 'small quotient uses automatic precision' => ['1 / 10000000000000', '0.0000000000001'];
         yield 'division before subtraction' => ['20 - 12 / 2', '14'];
         yield 'grouped addition' => ['(2 + 3) * 4', '20'];
         yield 'group and left associative multiplication and division' => ['(1 + 3.2) * 1 / 4', '1.05'];

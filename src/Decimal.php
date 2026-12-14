@@ -442,8 +442,8 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     /**
      * Divide the current value by another value.
-     * If no scale is provided, it uses an automatic scale equal to the maximum of the two operands scales,
-     * ensuring this is also at least 12 decimal places to ensure precision.
+     * The automatic scale preserves the larger operand scale and the minimum
+     * division scale, adding places as needed for small quotients.
      * It always applies Half-Up Rounding.
      *
      * @throws DivisionByZeroException
@@ -465,7 +465,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
             return $this;
         }
 
-        $scale ??= max($this->scale, $other->scale, DIV_SCALE);
+        $scale ??= $this->automaticDivisionScale($other);
 
         $result = bcdiv(
             $this->value,
@@ -474,6 +474,53 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         );
 
         return self::from($result)->round(scale: $scale);
+    }
+
+    /**
+     * Determine the automatic division scale, preserving
+     * both the minimum fractional scale and significant precision.
+     */
+    private function automaticDivisionScale(self $divisor): int
+    {
+        $minimumScale = max(
+            $this->scale,
+            $divisor->scale,
+            DIV_SCALE,
+        );
+
+        if ($this->isZero()) {
+            return $minimumScale;
+        }
+
+        [$dividendExponent, $dividendSignificand] = $this->scientificComponents();
+        [$divisorExponent, $divisorSignificand]   = $divisor->scientificComponents();
+
+        $quotientExponent = $dividendExponent - $divisorExponent;
+
+        if (strcmp($dividendSignificand, $divisorSignificand) < 0) {
+            $quotientExponent--;
+        }
+
+        return max($minimumScale, DIV_SCALE - $quotientExponent - 1);
+    }
+
+    /**
+     * Return the scientific exponent and significand digits
+     * of a non-zero decimal.
+     *
+     * @return array{int, string}
+     */
+    private function scientificComponents(): array
+    {
+        $digits = ltrim(
+            str_replace('.', '', $this->value),
+            characters: '-0',
+        );
+
+        return [
+            strlen($digits) - $this->scale - 1,
+            rtrim($digits, characters: '0'),
+        ];
     }
 
     /**

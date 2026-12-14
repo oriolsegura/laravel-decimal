@@ -114,11 +114,23 @@ echo Decimal::resolve("$base + ($base * $taxRate)"); // '121'
 
 ### Division & Rounding
 
-By default, division uses an automatic scale equal to the maximum of the two operands scales, ensuring this is also at least 12 decimal places to ensure precision. But you can also provide a `$scale` parameter to specify the number of decimal places in the result.
+Automatic division starts with the greater of the two operand scales and `OriolSegura\DIV_SCALE` (12). For a nonzero quotient smaller than one in magnitude, it also allows for the leading fractional zeros and 12 significant-digit positions. The calculation scale is the larger of those two requirements. For example, `1 / 30000000000000` has 13 leading fractional zeros, so it uses 25 decimal places.
+
+Division preserves exact integers and terminating results that fit the calculation scale. Other quotients are rounded half up at that scale. A nonzero quotient stays nonzero with automatic precision. A zero dividend returns canonical zero, and `getScale()` reports the normalized result scale after trailing zeros are removed.
+
+The magnitude calculation scans the operand strings, then BCMath divides once with one extra digit for rounding. The extra scale grows with the leading fractional zeros implied by the operands, so it is bounded by the dividend's fractional length plus the divisor's integer length and the minimum precision. There is no separate fixed scale cap.
+
+Pass `$scale` explicitly to select the rounding scale yourself. A small nonzero quotient can round to zero at an explicit scale.
 
 ```php
 echo Decimal::from(2)->div(3, scale: 2); // "0.67"
+echo Decimal::from(1)->dividedBy('10000000000000'); // "0.0000000000001"
+echo Decimal::from(1)->dividedBy('10000000000000', scale: 12); // "0"
 ```
+
+#### Migrating automatic division to v1.0.0
+
+Small quotients may gain digits or become nonzero. This applies to `dividedBy()`, `div()`, the reciprocal methods, and division in `Decimal::resolve()`. For a direct division call that needs the previous rounding behavior, pass the old calculation scale explicitly with `scale: max($dividend->getScale(), $divisor->getScale(), \OriolSegura\DIV_SCALE)`. Division expressions use automatic precision.
 
 ### Canonical methods and supported aliases
 

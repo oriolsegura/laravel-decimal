@@ -83,11 +83,12 @@ final class DivisionTest extends TestCase
         $result = Decimal::from($dividend)->dividedBy($divisor);
 
         self::assertSame($expected, $result->toString());
+        self::assertSame(strlen(explode('.', $expected, 2)[1] ?? ''), $result->getScale());
     }
 
     #[Test]
     #[DataProvider('divisionScaleConsistencyProvider')]
-    public function automatic_and_explicit_division_are_consistent(
+    public function automatic_division_matches_the_baseline_when_it_has_enough_precision(
         string $dividend,
         string $divisor,
     ): void {
@@ -152,16 +153,57 @@ final class DivisionTest extends TestCase
             '0', '3', '0',
         ];
 
-        yield 'exact rounding midpoint' => [
-            '1', '2000000000000', '0.000000000001',
+        yield 'terminating quotient beyond the baseline' => [
+            '1', '10000000000000', '0.0000000000001',
         ];
 
-        yield 'negative rounding midpoint' => [
-            '-1', '2000000000000', '-0.000000000001',
+        yield 'fractional dividend divided by a power of ten' => [
+            '0.000000000001', '100', '0.00000000000001',
         ];
 
-        yield 'below rounding midpoint' => [
-            '1', '3000000000000', '0',
+        yield 'negative terminating quotient beyond the baseline' => [
+            '-1', '2000000000000', '-0.0000000000005',
+        ];
+
+        yield 'repeating quotient previously rounded to zero' => [
+            '1', '30000000000000', '0.' . str_repeat('0', 13) . '333333333333',
+        ];
+
+        yield 'negative repeating quotient with a high-scale dividend' => [
+            '0.000000000000001', '-3', '-0.' . str_repeat('0', 15) . '333333333333',
+        ];
+
+        yield 'previously nonzero quotient with too few significant digits' => [
+            '1', '300000000000', '0.' . str_repeat('0', 11) . '333333333333',
+        ];
+
+        yield 'significand ratio above one' => [
+            '4', '300', '0.0133333333333',
+        ];
+
+        yield 'significand ratio below one' => [
+            '2', '300', '0.00666666666667',
+        ];
+
+        yield 'negative dividend with significand ratio below one' => [
+            '-2', '300', '-0.00666666666667',
+        ];
+
+        yield 'terminating quotient within an extended scale' => [
+            '1', '8192', '0.0001220703125',
+        ];
+
+        yield 'operand scale exceeds the significant-digit requirement' => [
+            '1', '1.0000000000000001', '0.9999999999999999',
+        ];
+
+        yield 'midpoint carries into a new leading position' => [
+            '1999999999999', '2' . str_repeat('0', 25), '0.0000000000001',
+        ];
+
+        yield 'large exact quotient from operands with different scales' => [
+            '123456789012345678901234567890', '0.00000000000000000001',
+            '123456789012345678901234567890' . str_repeat('0', 20),
         ];
 
         yield 'rounding carry' => [
@@ -182,7 +224,6 @@ final class DivisionTest extends TestCase
         yield ['0', '3'];
         yield ['123.45', '1'];
         yield ['123.45', '0.7'];
-        yield ['0.000000000000001', '3'];
         yield ['1', '0.000000000000001'];
         yield ['12345678901234567890.123456789', '7'];
     }
@@ -196,6 +237,10 @@ final class DivisionTest extends TestCase
 
     public static function explicitDivisionProvider(): iterable
     {
+        yield 'small value rounds to zero at the requested scale' => ['1', '10000000000000', 12, '0'];
+        yield 'negative small value normalizes to zero' => ['-1', '10000000000000', 12, '0'];
+        yield 'small positive midpoint' => ['1', '2000000000000', 12, '0.000000000001'];
+        yield 'small negative midpoint' => ['-1', '2000000000000', 12, '-0.000000000001'];
         yield 'repeating fraction above midpoint' => ['2', '3', 2, '0.67'];
         yield 'exact midpoint' => ['0.125', '1', 2, '0.13'];
         yield 'repeating fraction below midpoint' => ['1', '3', 2, '0.33'];
@@ -206,6 +251,39 @@ final class DivisionTest extends TestCase
         yield 'forty fractional digits' => ['1', '3', 40, '0.' . str_repeat('3', 40)];
         yield 'high precision positive carry' => ['1.234567890123456789012345678909', '1', 29, '1.23456789012345678901234567891'];
         yield 'high precision negative carry' => ['-1.234567890123456789012345678909', '1', 29, '-1.23456789012345678901234567891'];
+    }
+
+    #[Test]
+    #[DataProvider('automaticDivisionAliasProvider')]
+    public function division_aliases_use_automatic_precision(string $method, string $value, array $arguments): void
+    {
+        $result = Decimal::from($value)->$method(...$arguments);
+
+        self::assertSame('0.' . str_repeat('0', 13) . '333333333333', $result->toString());
+        self::assertSame(25, $result->getScale());
+    }
+
+    public static function automaticDivisionAliasProvider(): iterable
+    {
+        yield 'division alias' => ['div', '1', ['30000000000000']];
+        yield 'inverse' => ['inverse', '30000000000000', []];
+        yield 'inverse alias' => ['inv', '30000000000000', []];
+        yield 'reciprocal alias' => ['reciprocal', '30000000000000', []];
+    }
+
+    #[Test]
+    public function automatic_division_is_independent_of_global_bcmath_scale(): void
+    {
+        $previousScale = bcscale(4);
+
+        try {
+            self::assertSame(
+                '0.00666666666667',
+                Decimal::from('2')->dividedBy('300')->toString(),
+            );
+        } finally {
+            bcscale($previousScale);
+        }
     }
 
     #[Test]
