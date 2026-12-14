@@ -120,43 +120,59 @@ By default, division uses an automatic scale equal to the maximum of the two ope
 echo Decimal::from(2)->div(3, scale: 2); // "0.67"
 ```
 
-### All Supported Methods
+### Canonical methods and supported aliases
 
-These are the implemented methods for arithmetic operations:
+Prefer the canonical names in new code. Arithmetic names read naturally with an operand, such as `plus()` and `dividedBy()`. Comparisons use descriptive names and symmetric pairs, such as `greaterThanOrEqual()` and `lessThanOrEqual()`.
+
+#### Arithmetic and transformations
 
 - `plus(self|int|string $other, self|int|string ...$others)` (aliases: `add`, `sum`)
 - `minus(self|int|string $other)` (aliases: `take`, `subtract`)
 - `times(self|int|string $other, self|int|string ...$others)` (aliases: `mul`, `multiply`)
 - `dividedBy(self|int|string $other, int|null $scale = null)` (alias: `div`)
-- `inverse(null|int $scale = null)` (aliases: `inv`, `reciprocal`)
+- `inverse(int|null $scale = null)` (aliases: `inv`, `reciprocal`)
 - `mod(self|int|string $other)` (aliases: `modulo`, `remainder`)
 - `negate()` (alias: `neg`)
 - `abs()`
 
-And these are the implemented methods for comparisons:
+#### Comparisons and sign predicates
 
 - `cmp(self|int|string $other)` (alias: `compare`)
 - `eq(self|int|string $other)` (alias: `equals`)
-- `ne(self|int|string $other)` (aliases: `notEquals`, `diff`)
+- `ne(self|int|string $other)` (alias: `doesNotEqual`)
 - `gt(self|int|string $other)` (alias: `greaterThan`)
 - `gte(self|int|string $other)` (alias: `greaterThanOrEqual`)
 - `lt(self|int|string $other)` (alias: `lessThan`)
 - `lte(self|int|string $other)` (alias: `lessThanOrEqual`)
 - `isZero()`
-- `isPositive()` / `isStrictlyPositive()`
-- `isNegative()` / `isStrictlyNegative()`
-- `isPositiveOrZero()` / `isNonNegative()`
-- `isNegativeOrZero()` / `isNonPositive()`
-- static: `min(self|int|string $other, self|int|string ...$values)`
-- static: `max(self|int|string $other, self|int|string ...$values)`
+- `isPositive()`
+- `isNegative()`
+- `isNonNegative()` (alias: `isPositiveOrZero`)
+- `isNonPositive()` (alias: `isNegativeOrZero`)
+- `Decimal::min(self|int|string $value, self|int|string ...$values)`
+- `Decimal::max(self|int|string $value, self|int|string ...$values)`
 
-Support is also given for truncation and rounding:
+#### Truncation and rounding
 
 - `truncate(int $scale = 0)`
 - `round(int $scale = 0)`
-- `roundUp(int $scale = 0)`
-- `floor()`
-- `ceil()`
+- `floor(int $scale = 0)`
+- `ceil(int $scale = 0)`
+
+### Migrating deprecated aliases
+
+The aliases below remain callable with their existing behavior. PHPDoc deprecations let IDEs and static analyzers suggest replacements. Any removal requires a future major release.
+
+| Deprecated call | Replacement |
+| --- | --- |
+| `$decimal->roundUp($scale)` | `$decimal->ceil($scale)` |
+| `$decimal->lessThanEqual($other)` | `$decimal->lessThanOrEqual($other)` |
+| `$decimal->notEquals($other)` | `$decimal->doesNotEqual($other)` |
+| `$decimal->diff($other)` | `$decimal->doesNotEqual($other)` for the same boolean result |
+| `$decimal->isStrictlyPositive()` | `$decimal->isPositive()` |
+| `$decimal->isStrictlyNegative()` | `$decimal->isNegative()` |
+
+Use `$decimal->minus($other)` when you need the arithmetic difference as a `Decimal`.
 
 ### Migrating sign predicates in the next major release
 
@@ -166,10 +182,8 @@ If your code relied on zero being included, use these replacements when upgradin
 
 | Previous call | Replacement that includes zero |
 | --- | --- |
-| `$decimal->isPositive()` | `$decimal->isPositiveOrZero()` or `$decimal->isNonNegative()` |
-| `$decimal->isNegative()` | `$decimal->isNegativeOrZero()` or `$decimal->isNonPositive()` |
-
-`isStrictlyPositive()` and `isStrictlyNegative()` are still available and keep their original behavior.
+| `$decimal->isPositive()` | `$decimal->isNonNegative()` or `$decimal->isPositiveOrZero()` |
+| `$decimal->isNegative()` | `$decimal->isNonPositive()` or `$decimal->isNegativeOrZero()` |
 
 ### Operate with Collections
 
