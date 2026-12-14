@@ -279,44 +279,50 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     public function isZero(): bool
     {
-        return $this->cmp(self::zero()) === 0;
+        return $this->value === '0';
     }
 
     public function isPositive(): bool
     {
-        return $this->gt(self::zero());
+        return ! $this->isZero() && ! $this->isNegative();
     }
 
     public function isNegative(): bool
     {
-        return $this->lt(self::zero());
-    }
-
-    public function isPositiveOrZero(): bool
-    {
-        return $this->gte(self::zero());
-    }
-
-    public function isNegativeOrZero(): bool
-    {
-        return $this->lte(self::zero());
+        return $this->value[0] === '-';
     }
 
     public function isNonNegative(): bool
     {
-        return $this->isPositiveOrZero();
+        return ! $this->isNegative();
     }
 
     public function isNonPositive(): bool
     {
-        return $this->isNegativeOrZero();
+        return ! $this->isPositive();
     }
 
+    public function isPositiveOrZero(): bool
+    {
+        return $this->isNonNegative();
+    }
+
+    public function isNegativeOrZero(): bool
+    {
+        return $this->isNonPositive();
+    }
+
+    /**
+     * @deprecated Use isPositive() instead.
+     */
     public function isStrictlyPositive(): bool
     {
         return $this->isPositive();
     }
 
+    /**
+     * @deprecated Use isNegative() instead.
+     */
     public function isStrictlyNegative(): bool
     {
         return $this->isNegative();
@@ -553,7 +559,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     public function abs(): self
     {
-        if ($this->isStrictlyNegative()) {
+        if ($this->isNegative()) {
             return $this->negate();
         }
 
@@ -585,7 +591,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
         $modifier = '0.' . str_repeat('0', $scale) . '5';
 
-        if (str_starts_with($this->value, '-')) {
+        if ($this->isNegative()) {
             return self::from(bcsub($this->value, $modifier, $scale));
         }
 
