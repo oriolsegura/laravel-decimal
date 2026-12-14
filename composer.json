@@ -33,8 +33,8 @@
     "scripts": {
         "test": "vendor/bin/phpunit",
         "test-f": "vendor/bin/phpunit --filter",
-        "test-c": "vendor/bin/phpunit --coverage-text",
-        "test-c-html": "vendor/bin/phpunit --coverage-html coverage-report/",
+        "test-c": "@php -d pcov.directory=. vendor/bin/phpunit --coverage-text",
+        "test-c-html": "@php -d pcov.directory=. vendor/bin/phpunit --coverage-html coverage-report/",
         "test-i": "vendor/bin/infection --ansi",
         "test-matrix": "bash scripts/test-matrix.sh",
         "format": "vendor/bin/pint --ansi",

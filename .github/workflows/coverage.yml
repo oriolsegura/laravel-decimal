@@ -64,7 +64,7 @@ jobs:
 
       - name: Generate coverage report
         run: |
-          vendor/bin/phpunit \
+          php -d pcov.directory=. vendor/bin/phpunit \
             --coverage-text \
             --coverage-clover=coverage.xml
 

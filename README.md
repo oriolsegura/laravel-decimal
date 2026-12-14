@@ -184,6 +184,28 @@ $sum = sum($collection->pluck('value'));
 $sum = sum($collection->pluck('value'), initial: 64);
 ```
 
+## Testing
+
+- `tests/Unit` covers Decimal operations, expression evaluation, caster contracts, exception messages, and pure helpers with PHPUnit.
+- `tests/Integration` covers Eloquent assignment, serialization, dirty tracking, persistence, and helpers that accept Illuminate types. Only persistence boots Testbench and creates an in-memory SQLite schema.
+- `tests/Fixtures` contains the shared model and DTO.
+
+Use final test classes and public snake_case methods returning `void` with PHPUnit's `#[Test]` attribute. For independent cases, use `#[DataProvider]` with a public static camelCase method ending in `Provider` that yields named datasets. Use explicit expected decimal strings, strict assertions, and deterministic inputs. Reserve object identity assertions for intentional instance reuse.
+
+```bash
+composer test
+vendor/bin/phpunit --list-tests
+vendor/bin/phpunit --testsuite Unit
+vendor/bin/phpunit --testsuite Integration
+composer test-f division_by_one_reuses_existing_instance
+composer test-c
+composer test-i
+composer lint
+composer test-matrix
+```
+
+The SQLite persistence fixture uses TEXT affinity so a fresh query returns the decimal string accepted by the caster. A SQLite column with NUMERIC affinity, including `DECIMAL`, can return fractional values as floats. The current caster passes those floats to `Decimal::from()`, which throws `TypeError`. The round-trip assertions cover text-backed storage.
+
 ## License
 
 This package is open-sourced software licensed under the [MIT license](LICENSE).
