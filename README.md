@@ -114,11 +114,13 @@ echo Decimal::resolve("$base + ($base * $taxRate)"); // '121'
 
 ### Division & Rounding
 
-Automatic division starts with the greater of the two operand scales and `OriolSegura\DIV_SCALE` (12). For a nonzero quotient smaller than one in magnitude, it also allows for the leading fractional zeros and 12 significant-digit positions. The calculation scale is the larger of those two requirements. For example, `1 / 30000000000000` has 13 leading fractional zeros, so it uses 25 decimal places.
+Automatic division returns an exact result whenever the quotient terminates. For example, dividing `1` by `1099511627776` (2⁴⁰) returns `0.0000000000009094947017729282379150390625` with a scale of 40.
 
-Division preserves exact integers and terminating results that fit the calculation scale. Other quotients are rounded half up at that scale. A nonzero quotient stays nonzero with automatic precision. A zero dividend returns canonical zero, and `getScale()` reports the normalized result scale after trailing zeros are removed.
+For repeating quotients, automatic division starts with the largest of the two operand scales and `OriolSegura\DIV_SCALE` (12). It increases that scale when needed to retain `OriolSegura\DIV_PRECISION` significant digits (12). For a quotient smaller than one in magnitude, this means allowing for any leading fractional zeros before counting significant digits. For example, `1 / 30000000000000` has 13 leading fractional zeros, so it uses 25 decimal places and rounds half up.
 
-The magnitude calculation scans the operand strings, then BCMath divides once with one extra digit for rounding. The extra scale grows with the leading fractional zeros implied by the operands, so it is bounded by the dividend's fractional length plus the divisor's integer length and the minimum precision. There is no separate fixed scale cap.
+A nonzero quotient stays nonzero with automatic precision. A zero dividend returns canonical zero, and `getScale()` reports the normalized result scale after trailing zeros are removed.
+
+Automatic division reduces the integer coefficients with BCMath and checks the reduced denominator for factors other than 2 and 5. This determines the exact scale for terminating quotients. The scale grows with the denominator's factor counts and the difference in operand scales. For repeating quotients, the magnitude calculation scans the operand strings and BCMath computes one extra quotient digit for rounding. The calculation uses one division of the original operands and has no separate fixed scale cap.
 
 Pass `$scale` explicitly to select the rounding scale yourself. A small nonzero quotient can round to zero at an explicit scale.
 
@@ -130,7 +132,7 @@ echo Decimal::from(1)->dividedBy('10000000000000', scale: 12); // "0"
 
 #### Migrating automatic division to v1.0.0
 
-Small quotients may gain digits or become nonzero. This applies to `dividedBy()`, `div()`, the reciprocal methods, and division in `Decimal::resolve()`. For a direct division call that needs the previous rounding behavior, pass the old calculation scale explicitly with `scale: max($dividend->getScale(), $divisor->getScale(), \OriolSegura\DIV_SCALE)`. Division expressions use automatic precision.
+Small repeating quotients may gain digits or become nonzero, and terminating quotients may gain digits at any magnitude. This applies to `dividedBy()`, `div()`, the reciprocal methods, and division in `Decimal::resolve()`. For a direct division call that needs the pre-v1.0.0 rounding behavior, pass the old calculation scale explicitly with `scale: max($dividend->getScale(), $divisor->getScale(), \OriolSegura\DIV_SCALE)`. Division expressions use automatic precision.
 
 ### Canonical methods and supported aliases
 
