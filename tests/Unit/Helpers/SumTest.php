@@ -15,7 +15,7 @@ use function OriolSegura\sum;
 final class SumTest extends TestCase
 {
     /**
-     * @param  array{0?: int}  $arguments
+     * @param  array{0?: null|Decimal|int|string}  $arguments
      */
     #[Test]
     #[DataProvider('initialValueProvider')]
@@ -27,12 +27,18 @@ final class SumTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{array{0?: int}, string}>
+     * @return iterable<string, array{array{0?: null|Decimal|int|string}, string}>
      */
     public static function initialValueProvider(): iterable
     {
         yield 'implicit zero' => [[], '11'];
-        yield 'explicit integer' => [[54], '65'];
+        yield 'explicit null' => [[null], '11'];
+        yield 'integer zero' => [[0], '11'];
+        yield 'positive integer' => [[54], '65'];
+        yield 'negative integer' => [[-5], '6'];
+        yield 'positive decimal string' => [['2.50'], '13.5'];
+        yield 'negative decimal string' => [['-2.50'], '8.5'];
+        yield 'decimal instance' => [[Decimal::from('0.25')], '11.25'];
     }
 
     /**
@@ -59,14 +65,47 @@ final class SumTest extends TestCase
         yield 'decimal' => [[Decimal::from('2.5')], '2.5'];
     }
 
+    /**
+     * @param  array<array-key, int>  $values
+     */
     #[Test]
-    public function sums_values_regardless_of_argument_names_or_key_types(): void
+    #[DataProvider('keyProvider')]
+    public function array_keys_do_not_affect_the_sum(array $values): void
     {
-        self::assertSame('30', sum(['other' => 10, 'others' => 20])->toString());
+        self::assertSame('33', sum($values, 3)->toString());
+    }
 
-        $values = ['others' => '9223372036854775808.10', 0 => '0.020', 'other' => -2];
+    /**
+     * @return iterable<string, array{array<array-key, int>}>
+     */
+    public static function keyProvider(): iterable
+    {
+        yield 'sequential integers' => [[10, 20]];
+        yield 'non-sequential integers' => [[7 => 10, 2 => 20]];
+        yield 'ordinary strings' => [['first' => 10, 'second' => 20]];
+        yield 'integer before string' => [[4 => 10, 'second' => 20]];
+        yield 'string before integer' => [['others' => 10, 0 => 20]];
+        yield 'arithmetic parameter names' => [['other' => 10, 'others' => 20]];
+    }
 
-        self::assertSame('9223372036854775806.12', sum($values)->toString());
+    /**
+     * @param  list<Decimal|int|string>  $values
+     */
+    #[Test]
+    #[DataProvider('operandProvider')]
+    public function sums_operands_to_an_exact_canonical_value(array $values, string $expected): void
+    {
+        self::assertSame($expected, sum($values)->toString());
+    }
+
+    /**
+     * @return iterable<string, array{list<Decimal|int|string>, string}>
+     */
+    public static function operandProvider(): iterable
+    {
+        yield 'single small non-zero fraction' => [['0.0000000000000000000100'], '0.00000000000000000001'];
+        yield 'fractional sum beyond native integer range' => [['9223372036854775808.10', '0.020', -2], '9223372036854775806.12'];
+        yield 'mixed operands cancel exactly' => [[Decimal::from('-3.25'), 3, '0.250'], '0'];
     }
 
     #[Test]
@@ -77,11 +116,20 @@ final class SumTest extends TestCase
         sum(['first' => 1, 'second' => 'invalid']);
     }
 
+    /** @param list<int> $values */
     #[Test]
-    public function invalid_initial_value_is_rejected_even_for_an_empty_array(): void
+    #[DataProvider('invalidInitialInputProvider')]
+    public function invalid_initial_value_is_rejected(array $values): void
     {
         $this->expectException(WrongDecimalFormatException::class);
 
-        sum([], 'invalid');
+        sum($values, 'invalid');
+    }
+
+    /** @return iterable<string, array{list<int>}> */
+    public static function invalidInitialInputProvider(): iterable
+    {
+        yield 'empty input' => [[]];
+        yield 'non-empty input' => [[2, 5]];
     }
 }

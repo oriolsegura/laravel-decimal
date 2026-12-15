@@ -6,6 +6,7 @@ namespace OriolSegura\Decimal\Tests\Integration\Helpers;
 
 use Illuminate\Support\Collection;
 use OriolSegura\Decimal\Decimal;
+use OriolSegura\Decimal\Exceptions\WrongDecimalFormatException;
 use OriolSegura\Decimal\Tests\Fixtures\Dto\OrderTotalDto;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -36,10 +37,10 @@ final class SumTest extends TestCase
     public function collection_keys_do_not_affect_the_sum(): void
     {
         $values = collect(['first' => '0.1', 'second' => '0.2']);
-        self::assertSame('0.3', sum($values)->toString());
+        self::assertSame('0.675', sum($values, '0.375')->toString());
 
         $mixedKeys = collect(['other' => '0.1', 3 => '0.2']);
-        self::assertSame('0.3', sum($mixedKeys)->toString());
+        self::assertSame('0.675', sum($mixedKeys, '0.375')->toString());
     }
 
     #[Test]
@@ -48,5 +49,22 @@ final class SumTest extends TestCase
         $values = new OrderTotalDto([Decimal::from('10.5'), Decimal::from('2.25'), Decimal::from('-1.75')]);
 
         self::assertSame('11', sum($values)->toString());
+    }
+
+    #[Test]
+    public function empty_arrayable_dto_returns_zero_or_the_initial_value(): void
+    {
+        $empty = new OrderTotalDto([]);
+
+        self::assertSame('0', sum($empty)->toString());
+        self::assertSame('-1.25', sum($empty, '-1.250')->toString());
+    }
+
+    #[Test]
+    public function malformed_collection_item_raises_a_decimal_format_exception(): void
+    {
+        $this->expectException(WrongDecimalFormatException::class);
+
+        sum(collect(['first' => '10.5', 'second' => 'invalid']));
     }
 }
