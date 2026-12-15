@@ -44,11 +44,11 @@ jobs:
             --no-progress
 
       - name: Execute mutation testing
-        if: github.event_name == 'pull_request'
+        if: github.ref != 'refs/heads/master'
         run: vendor/bin/infection --threads=4 --no-progress
 
       - name: Execute and publish mutation testing
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/master'
         env:
           INFECTION_DASHBOARD_API_KEY: ${{ secrets.INFECTION_DASHBOARD_API_KEY }}
         run: vendor/bin/infection --threads=4 --no-progress
