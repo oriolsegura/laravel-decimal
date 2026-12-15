@@ -11,7 +11,7 @@ if (! function_exists(__NAMESPACE__ . '\\sum')) {
     /**
      * Helper function to reduce a list of items by addition.
      */
-    function sum(array|Arrayable $values, Decimal|int|string|null $initial = null): Decimal
+    function sum(array|Arrayable $values, null|Decimal|int|string $initial = null): Decimal
     {
         $items = $values instanceof Arrayable ? $values->toArray() : $values;
 

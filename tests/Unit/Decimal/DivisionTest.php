@@ -104,35 +104,6 @@ final class DivisionTest extends TestCase
         self::assertSame(strlen(explode('.', $expected, 2)[1] ?? ''), $result->getScale());
     }
 
-    #[Test]
-    #[DataProvider('divisionScaleConsistencyProvider')]
-    public function automatic_division_matches_the_baseline_when_it_has_enough_precision(
-        string $dividend,
-        string $divisor,
-    ): void {
-        $dividend = Decimal::from($dividend);
-        $divisor  = Decimal::from($divisor);
-
-        $scale = max(
-            $dividend->getScale(),
-            $divisor->getScale(),
-            DIV_SCALE,
-        );
-
-        $automatic = $dividend->dividedBy($divisor);
-        $explicit  = $dividend->dividedBy($divisor, scale: $scale);
-
-        self::assertSame(
-            $explicit->toString(),
-            $automatic->toString(),
-        );
-
-        self::assertSame(
-            $explicit->getScale(),
-            $automatic->getScale(),
-        );
-    }
-
     public static function automaticDivisionProvider(): iterable
     {
         yield 'round down' => [
@@ -253,6 +224,35 @@ final class DivisionTest extends TestCase
         yield 'exact quotient just below one' => [
             '1999999999999', '2000000000000', '0.9999999999995',
         ];
+    }
+
+    #[Test]
+    #[DataProvider('divisionScaleConsistencyProvider')]
+    public function automatic_division_matches_the_baseline_when_it_has_enough_precision(
+        string $dividend,
+        string $divisor,
+    ): void {
+        $dividend = Decimal::from($dividend);
+        $divisor  = Decimal::from($divisor);
+
+        $scale = max(
+            $dividend->getScale(),
+            $divisor->getScale(),
+            DIV_SCALE,
+        );
+
+        $automatic = $dividend->dividedBy($divisor);
+        $explicit  = $dividend->dividedBy($divisor, scale: $scale);
+
+        self::assertSame(
+            $explicit->toString(),
+            $automatic->toString(),
+        );
+
+        self::assertSame(
+            $explicit->getScale(),
+            $automatic->getScale(),
+        );
     }
 
     public static function divisionScaleConsistencyProvider(): iterable
