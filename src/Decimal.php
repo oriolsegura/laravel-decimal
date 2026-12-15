@@ -103,6 +103,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     /**
      * Resolve a mathematical expression string into a Decimal instance.
      *
+     * @throws DivisionByZeroException
      * @throws InvalidExpressionException
      * @throws UnknownMathematicalOperatorException
      * @throws WrongDecimalFormatException
