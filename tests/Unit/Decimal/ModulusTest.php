@@ -19,6 +19,9 @@ final class ModulusTest extends TestCase
         self::assertSame($expected, Decimal::from($value)->mod($divisor)->toString());
     }
 
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
     public static function modulusProvider(): iterable
     {
         yield 'integer operands' => ['10', '3', '1'];

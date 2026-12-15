@@ -1,0 +1,10 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 10
+    phpVersion: 80200
+    paths:
+        - src
+        - helpers
+        - tests

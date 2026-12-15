@@ -11,15 +11,25 @@ use PHPUnit\Framework\TestCase;
 
 final class AliasesTest extends TestCase
 {
+    /**
+     * @param  array<array-key, Decimal|int|string>  $arguments
+     */
     #[Test]
     #[DataProvider('decimalAliasProvider')]
     public function decimal_aliases_forward_arguments(string $alias, string $canonical, string $value, array $arguments): void
     {
         $decimal = Decimal::from($value);
 
-        self::assertSame($decimal->$canonical(...$arguments)->toString(), $decimal->$alias(...$arguments)->toString());
+        $expected = $decimal->$canonical(...$arguments);
+        $actual   = $decimal->$alias(...$arguments);
+        self::assertInstanceOf(Decimal::class, $expected);
+        self::assertInstanceOf(Decimal::class, $actual);
+        self::assertSame($expected->toString(), $actual->toString());
     }
 
+    /**
+     * @return iterable<string, array{string, string, string, array<array-key, Decimal|int|string>}>
+     */
     public static function decimalAliasProvider(): iterable
     {
         yield 'add with one operand' => ['add', 'plus', '10', [5]];
@@ -54,6 +64,9 @@ final class AliasesTest extends TestCase
         self::assertSame($decimal->$canonical($operand), $decimal->$alias($operand));
     }
 
+    /**
+     * @return iterable<string, array{string, string, string, int}>
+     */
     public static function comparisonAliasProvider(): iterable
     {
         yield 'cmp for equal operands' => ['cmp', 'compare', '10', 10];

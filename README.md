@@ -261,8 +261,11 @@ composer test-f division_by_one_reuses_existing_instance
 composer test-c
 composer test-i
 composer lint
+composer analyse
 composer test-matrix
 ```
+
+Run `composer analyse` after installing the development dependencies to check source, helpers, and tests at PHPStan level 10. Larastan checks the Eloquent contracts, and the analysis targets PHP 8.2.
 
 The SQLite persistence fixture uses TEXT affinity so a fresh query returns the decimal string accepted by the caster. A SQLite column with NUMERIC affinity, including `DECIMAL`, can return fractional values as floats. The current caster passes those floats to `Decimal::from()`, which throws `TypeError`. The round-trip assertions cover text-backed storage.
 

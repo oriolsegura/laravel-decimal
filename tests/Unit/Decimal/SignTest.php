@@ -34,6 +34,9 @@ final class SignTest extends TestCase
         self::assertSame($nonPositive, $decimal->isNonPositive());
     }
 
+    /**
+     * @return iterable<string, array{string, bool, bool, bool, bool, bool}>
+     */
     public static function signProvider(): iterable
     {
         yield 'tiny positive' => ['+0.00000000000000000000000000000000000000000000001', false, true, false, true, false];

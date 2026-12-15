@@ -29,7 +29,9 @@
         "infection/infection": "^0.35.16",
         "laravel/pint": "^1.32",
         "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
-        "phpunit/phpunit": "^10.0 || ^11.0 || ^12.0 || ^13.0"
+        "phpunit/phpunit": "^10.0 || ^11.0 || ^12.0 || ^13.0",
+        "phpstan/phpstan": "^2.1",
+        "larastan/larastan": "^3.0"
     },
     "scripts": {
         "test": "vendor/bin/phpunit",
@@ -39,7 +41,8 @@
         "test-i": "vendor/bin/infection --ansi",
         "test-matrix": "bash scripts/test-matrix.sh",
         "format": "vendor/bin/pint --ansi",
-        "lint": "vendor/bin/pint --test --ansi"
+        "lint": "vendor/bin/pint --test --ansi",
+        "analyse": "vendor/bin/phpstan analyse --memory-limit=1G --ansi"
     },
     "autoload": {
         "psr-4": {

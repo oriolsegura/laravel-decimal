@@ -54,6 +54,9 @@ final class ComparisonTest extends TestCase
         self::assertSame($expected, Decimal::from($left)->cmp($right));
     }
 
+    /**
+     * @return iterable<string, array{string, string, int}>
+     */
     public static function orderingProvider(): iterable
     {
         yield 'equal despite fractional padding' => ['1.5', '1.500000000000000000000000000', 0];

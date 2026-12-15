@@ -20,6 +20,9 @@ final class ConversionTest extends TestCase
         self::assertSame($isInteger, Decimal::from($value)->isInteger());
     }
 
+    /**
+     * @return iterable<string, array{int|string, bool}>
+     */
     public static function integerPredicateProvider(): iterable
     {
         yield 'integer input' => [5, true];
@@ -38,6 +41,9 @@ final class ConversionTest extends TestCase
         self::assertSame($expected, Decimal::from($value)->toInt());
     }
 
+    /**
+     * @return iterable<string, array{int|string, int}>
+     */
     public static function nativeIntegerProvider(): iterable
     {
         yield 'positive integer' => ['123', 123];
@@ -57,6 +63,9 @@ final class ConversionTest extends TestCase
         Decimal::from($value)->toInt();
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
     public static function fractionalValuesProvider(): iterable
     {
         yield 'positive fraction' => ['123.45'];
@@ -87,6 +96,9 @@ final class ConversionTest extends TestCase
         self::assertSame($expected, Decimal::from($value)->truncate()->toInt());
     }
 
+    /**
+     * @return iterable<string, array{string, int}>
+     */
     public static function truncatedIntegerProvider(): iterable
     {
         yield 'positive fraction' => ['12.99', 12];

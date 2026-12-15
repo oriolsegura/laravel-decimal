@@ -21,6 +21,9 @@ final class NormalizationTest extends TestCase
         self::assertSame($scale, $decimal->getScale());
     }
 
+    /**
+     * @return iterable<string, array{string, string, int}>
+     */
     public static function normalizationProvider(): iterable
     {
         yield 'leading zeros' => ['000123', '123', 0];

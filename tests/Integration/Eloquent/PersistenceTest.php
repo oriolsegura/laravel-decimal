@@ -60,6 +60,7 @@ final class PersistenceTest extends TestCase
 
         self::assertNotNull($fresh);
         self::assertSame('25.5', $fresh->getRawOriginal('price_decimal'));
+        self::assertNotNull($fresh->price_decimal);
         self::assertSame('25.5', $fresh->price_decimal->toString());
     }
 

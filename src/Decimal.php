@@ -28,6 +28,7 @@ use Stringable;
  */
 final readonly class Decimal implements Castable, JsonSerializable, Stringable
 {
+    /** @param numeric-string $value */
     private function __construct(
         private string $value,
         private int $scale,
@@ -63,7 +64,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     /**
      * Validate and normalize a decimal into its canonical representation.
      *
-     * @return array{0: string, 1: int}
+     * @return array{numeric-string, int}
      *
      * @throws WrongDecimalFormatException
      */
@@ -93,11 +94,10 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         $prefix = $matches[1] === '-' ? '-' : '';
         $scale  = strlen($fraction);
 
-        if ($scale === 0) {
-            return [$prefix . $integer, 0];
-        }
+        /** @var numeric-string $normalized */
+        $normalized = $prefix . $integer . ($scale === 0 ? '' : '.' . $fraction);
 
-        return [$prefix . $integer . '.' . $fraction, $scale];
+        return [$normalized, $scale];
     }
 
     /**
@@ -123,13 +123,16 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     /**
      * Get the caster class to use when casting from / to this cast target.
+     *
+     * @return CastsAttributes<Decimal, Decimal|int|string>&SerializesCastableAttributes
      */
     public static function castUsing(array $arguments): CastsAttributes
     {
-        return new class implements CastsAttributes, SerializesCastableAttributes
+        return new /** @implements CastsAttributes<Decimal, Decimal|int|string> */ class implements CastsAttributes, SerializesCastableAttributes
         {
             public function get(Model $model, string $key, mixed $value, array $attributes): null|Decimal
             {
+                // @phpstan-ignore argument.type (The factory enforces its native type at this boundary)
                 return is_null($value) ? null : Decimal::from($value);
             }
 
@@ -140,6 +143,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
             public function serialize(Model $model, string $key, mixed $value, array $attributes): null|string
             {
+                /** @var null|Decimal $value Eloquent passes the result of get() to the serializer */
                 return is_null($value) ? null : (string) $value;
             }
         };
@@ -554,12 +558,10 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
             return $this;
         }
 
-        return new self(
-            $this->isNegative()
-                ? substr($this->value, 1)
-                : '-' . $this->value,
-            $this->scale,
-        );
+        /** @var numeric-string $negated */
+        $negated = $this->isNegative() ? substr($this->value, 1) : '-' . $this->value;
+
+        return new self($negated, $this->scale);
     }
 
     public function neg(): self
@@ -609,6 +611,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
             return $this;
         }
 
+        /** @var non-falsy-string&numeric-string $modifier */
         $modifier = '0.' . str_repeat('0', $scale) . '5';
 
         if ($this->isNegative()) {
@@ -635,10 +638,14 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
         $truncated = bcadd($this->value, '0', $scale);
 
-        return match (bccomp($this->value, $truncated, $this->scale)) {
-            1       => self::from(bcadd($truncated, $scale > 0 ? '0.' . str_repeat('0', $scale - 1) . '1' : '1', $scale)),
-            default => self::from($truncated),
-        };
+        if (bccomp($this->value, $truncated, $this->scale) !== 1) {
+            return self::from($truncated);
+        }
+
+        /** @var non-falsy-string&numeric-string $unit */
+        $unit = $scale > 0 ? '0.' . str_repeat('0', $scale - 1) . '1' : '1';
+
+        return self::from(bcadd($truncated, $unit, $scale));
     }
 
     /**
@@ -706,6 +713,8 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     /**
      * Converts the value to a native PHP string.
+     *
+     * @return numeric-string
      */
     public function toString(): string
     {

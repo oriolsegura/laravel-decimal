@@ -10,6 +10,11 @@ use OriolSegura\Decimal\Decimal;
 if (! function_exists(__NAMESPACE__ . '\\sum')) {
     /**
      * Helper function to reduce a list of items by addition.
+     *
+     * @template TKey of array-key
+     * @template TValue of Decimal|int|string
+     *
+     * @param  array<TKey, TValue>|Arrayable<TKey, TValue>  $values
      */
     function sum(array|Arrayable $values, null|Decimal|int|string $initial = null): Decimal
     {
