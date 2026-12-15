@@ -20,7 +20,7 @@ final class ExpressionEvaluatorTest extends TestCase
     #[DataProvider('associativityProvider')]
     public function equal_precedence_operators_evaluate_left_to_right(string $value, string $expected): void
     {
-        self::assertSame($expected, (new ExpressionEvaluator())->evaluate($value)->toString());
+        self::assertSame($expected, (new ExpressionEvaluator)->evaluate($value)->toString());
     }
 
     /**
@@ -43,7 +43,7 @@ final class ExpressionEvaluatorTest extends TestCase
     #[DataProvider('validExpressionProvider')]
     public function evaluates_valid_expressions(string $expression, string $expected, int $scale): void
     {
-        $decimal = (new ExpressionEvaluator())->evaluate($expression);
+        $decimal = (new ExpressionEvaluator)->evaluate($expression);
 
         self::assertSame($expected, $decimal->toString());
         self::assertSame($scale, $decimal->getScale());
@@ -101,7 +101,7 @@ final class ExpressionEvaluatorTest extends TestCase
     {
         $this->expectException($exception);
 
-        (new ExpressionEvaluator())->evaluate($expression);
+        (new ExpressionEvaluator)->evaluate($expression);
     }
 
     /**

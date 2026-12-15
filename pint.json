@@ -4,11 +4,9 @@
         "declare_strict_types": true,
         "array_indentation": true,
         "simplified_null_return": true,
-        "new_with_parentheses": false,
         "concat_space": {
             "spacing": "one"
         },
-        "fully_qualified_strict_types": true,
         "ordered_imports": {
             "imports_order": [
                 "class",
@@ -28,11 +26,32 @@
             "operators": {
                 "+": "single_space",
                 "-": "single_space",
-                "*": "single_space"
+                "*": "single_space",
+                "/": "single_space",
+                "%": "single_space",
+                "**": "single_space"
             }
         },
         "nullable_type_declaration": {
             "syntax": "union"
+        },
+        "ordered_types": {
+            "sort_algorithm": "alpha",
+            "null_adjustment": "always_first"
+        },
+        "phpdoc_types_order": {
+            "sort_algorithm": "alpha",
+            "null_adjustment": "always_first"
+        },
+        "phpdoc_no_duplicate_types": true,
+        "phpdoc_order_by_value": {
+            "annotations": [
+                "throws"
+            ]
+        },
+        "no_redundant_readonly_property": true,
+        "php_unit_data_provider_method_order": {
+            "placement": "after"
         },
         "control_structure_continuation_position": {
             "position": "same_line"
@@ -53,8 +72,5 @@
                 "parameters"
             ]
         }
-    },
-    "exclude": [
-        "database/migrations"
-    ]
+    }
 }

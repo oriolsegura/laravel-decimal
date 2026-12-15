@@ -159,31 +159,31 @@ Prefer the canonical names in new code. Arithmetic names read naturally with an 
 
 #### Arithmetic and transformations
 
-- `plus(self|int|string $other, self|int|string ...$others)` (aliases: `add`, `sum`)
-- `minus(self|int|string $other)` (aliases: `take`, `subtract`)
-- `times(self|int|string $other, self|int|string ...$others)` (aliases: `mul`, `multiply`)
-- `dividedBy(self|int|string $other, int|null $scale = null)` (alias: `div`)
-- `inverse(int|null $scale = null)` (aliases: `inv`, `reciprocal`)
-- `mod(self|int|string $other)` (aliases: `modulo`, `remainder`)
+- `plus(int|self|string $other, int|self|string ...$others)` (aliases: `add`, `sum`)
+- `minus(int|self|string $other)` (aliases: `take`, `subtract`)
+- `times(int|self|string $other, int|self|string ...$others)` (aliases: `mul`, `multiply`)
+- `dividedBy(int|self|string $other, null|int $scale = null)` (alias: `div`)
+- `inverse(null|int $scale = null)` (aliases: `inv`, `reciprocal`)
+- `mod(int|self|string $other)` (aliases: `modulo`, `remainder`)
 - `negate()` (alias: `neg`)
 - `abs()`
 
 #### Comparisons and sign predicates
 
-- `cmp(self|int|string $other)` (alias: `compare`)
-- `eq(self|int|string $other)` (alias: `equals`)
-- `ne(self|int|string $other)` (alias: `doesNotEqual`)
-- `gt(self|int|string $other)` (alias: `greaterThan`)
-- `gte(self|int|string $other)` (alias: `greaterThanOrEqual`)
-- `lt(self|int|string $other)` (alias: `lessThan`)
-- `lte(self|int|string $other)` (alias: `lessThanOrEqual`)
+- `cmp(int|self|string $other)` (alias: `compare`)
+- `eq(int|self|string $other)` (alias: `equals`)
+- `ne(int|self|string $other)` (alias: `doesNotEqual`)
+- `gt(int|self|string $other)` (alias: `greaterThan`)
+- `gte(int|self|string $other)` (alias: `greaterThanOrEqual`)
+- `lt(int|self|string $other)` (alias: `lessThan`)
+- `lte(int|self|string $other)` (alias: `lessThanOrEqual`)
 - `isZero()`
 - `isPositive()`
 - `isNegative()`
 - `isNonNegative()` (alias: `isPositiveOrZero`)
 - `isNonPositive()` (alias: `isNegativeOrZero`)
-- `Decimal::min(self|int|string $value, self|int|string ...$values)`
-- `Decimal::max(self|int|string $value, self|int|string ...$values)`
+- `Decimal::min(int|self|string $value, int|self|string ...$values)`
+- `Decimal::max(int|self|string $value, int|self|string ...$values)`
 
 #### Truncation and rounding
 

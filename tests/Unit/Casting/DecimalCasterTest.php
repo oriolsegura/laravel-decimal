@@ -30,7 +30,7 @@ final class DecimalCasterTest extends TestCase
     #[Test]
     #[DataProvider('validCastInputProvider')]
     public function caster_accepts_valid_values(
-        Decimal|int|string|null $value,
+        null|Decimal|int|string $value,
         null|string $expected,
     ): void {
         $caster = Decimal::castUsing([]);
@@ -40,47 +40,6 @@ final class DecimalCasterTest extends TestCase
             $expected,
             $caster->set($model, 'amount', $value, []),
         );
-    }
-
-    #[Test]
-    #[DataProvider('castNormalizationProvider')]
-    public function caster_normalizes_valid_values(
-        string $value,
-        string $expected,
-    ): void {
-        $caster = Decimal::castUsing([]);
-        $model  = new class extends Model {};
-
-        self::assertSame(
-            $expected,
-            $caster->set($model, 'amount', $value, []),
-        );
-    }
-
-    #[Test]
-    #[DataProvider('invalidCastFormatProvider')]
-    public function caster_rejects_invalid_decimal_formats(
-        string $value,
-    ): void {
-        $caster = Decimal::castUsing([]);
-        $model  = new class extends Model {};
-
-        $this->expectException(WrongDecimalFormatException::class);
-
-        $caster->set($model, 'amount', $value, []);
-    }
-
-    #[Test]
-    #[DataProvider('unsupportedCastTypeProvider')]
-    public function caster_rejects_unsupported_input_types(
-        mixed $value,
-    ): void {
-        $caster = Decimal::castUsing([]);
-        $model  = new class extends Model {};
-
-        $this->expectException(TypeError::class);
-
-        $caster->set($model, 'amount', $value, []);
     }
 
     public static function validCastInputProvider(): iterable
@@ -124,6 +83,21 @@ final class DecimalCasterTest extends TestCase
         ];
     }
 
+    #[Test]
+    #[DataProvider('castNormalizationProvider')]
+    public function caster_normalizes_valid_values(
+        string $value,
+        string $expected,
+    ): void {
+        $caster = Decimal::castUsing([]);
+        $model  = new class extends Model {};
+
+        self::assertSame(
+            $expected,
+            $caster->set($model, 'amount', $value, []),
+        );
+    }
+
     public static function castNormalizationProvider(): iterable
     {
         yield 'leading zeros' => ['000123', '123'];
@@ -157,6 +131,19 @@ final class DecimalCasterTest extends TestCase
         ];
     }
 
+    #[Test]
+    #[DataProvider('invalidCastFormatProvider')]
+    public function caster_rejects_invalid_decimal_formats(
+        string $value,
+    ): void {
+        $caster = Decimal::castUsing([]);
+        $model  = new class extends Model {};
+
+        $this->expectException(WrongDecimalFormatException::class);
+
+        $caster->set($model, 'amount', $value, []);
+    }
+
     public static function invalidCastFormatProvider(): iterable
     {
         yield 'empty string' => [''];
@@ -177,6 +164,19 @@ final class DecimalCasterTest extends TestCase
         yield 'reversed conflicting signs' => ['-+123'];
         yield 'NaN string' => ['NaN'];
         yield 'infinity string' => ['INF'];
+    }
+
+    #[Test]
+    #[DataProvider('unsupportedCastTypeProvider')]
+    public function caster_rejects_unsupported_input_types(
+        mixed $value,
+    ): void {
+        $caster = Decimal::castUsing([]);
+        $model  = new class extends Model {};
+
+        $this->expectException(TypeError::class);
+
+        $caster->set($model, 'amount', $value, []);
     }
 
     public static function unsupportedCastTypeProvider(): iterable

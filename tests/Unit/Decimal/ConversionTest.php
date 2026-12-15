@@ -57,6 +57,13 @@ final class ConversionTest extends TestCase
         Decimal::from($value)->toInt();
     }
 
+    public static function fractionalValuesProvider(): iterable
+    {
+        yield 'positive fraction' => ['123.45'];
+        yield 'negative fraction' => ['-123.45'];
+        yield 'fraction just above the native integer limit' => [PHP_INT_MAX . '.00000000000000000001'];
+    }
+
     #[Test]
     public function rejects_values_above_the_native_integer_range(): void
     {
@@ -96,12 +103,5 @@ final class ConversionTest extends TestCase
     public function addition_after_float_conversion_uses_native_rounding(): void
     {
         self::assertSame(0.30000000000000004, Decimal::from('0.1')->toFloat() + 0.2);
-    }
-
-    public static function fractionalValuesProvider(): iterable
-    {
-        yield 'positive fraction' => ['123.45'];
-        yield 'negative fraction' => ['-123.45'];
-        yield 'fraction just above the native integer limit' => [PHP_INT_MAX . '.00000000000000000001'];
     }
 }

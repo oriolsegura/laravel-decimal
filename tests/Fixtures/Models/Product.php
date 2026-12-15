@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use OriolSegura\Decimal\Decimal;
 
 /**
- * @property Decimal|null $price_decimal
+ * @property null|Decimal $price_decimal
  */
 final class Product extends Model
 {

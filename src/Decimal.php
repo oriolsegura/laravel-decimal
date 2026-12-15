@@ -38,7 +38,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
      *
      * @throws WrongDecimalFormatException If the format is invalid.
      */
-    public static function from(self|int|string $value): self
+    public static function from(int|self|string $value): self
     {
         if ($value instanceof self) {
             return $value;
@@ -55,7 +55,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
      *
      * @throws WrongDecimalFormatException If the format is invalid.
      */
-    public static function parse(self|int|string|null $value): self
+    public static function parse(null|int|self|string $value): self
     {
         return self::from($value ?? 0);
     }
@@ -171,7 +171,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     /**
      * Return 0 if the two operands are equal, 1 if the <code>$this</code> is larger than <code>$other</code>, -1 otherwise.
      */
-    public function cmp(self|int|string $other): int
+    public function cmp(int|self|string $other): int
     {
         $other = self::from($other);
 
@@ -182,27 +182,27 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         );
     }
 
-    public function compare(self|int|string $other): int
+    public function compare(int|self|string $other): int
     {
         return $this->cmp($other);
     }
 
-    public function eq(self|int|string $other): bool
+    public function eq(int|self|string $other): bool
     {
         return $this->cmp($other) === 0;
     }
 
-    public function equals(self|int|string $other): bool
+    public function equals(int|self|string $other): bool
     {
         return $this->eq($other);
     }
 
-    public function ne(self|int|string $other): bool
+    public function ne(int|self|string $other): bool
     {
         return ! $this->eq($other);
     }
 
-    public function doesNotEqual(self|int|string $other): bool
+    public function doesNotEqual(int|self|string $other): bool
     {
         return $this->ne($other);
     }
@@ -210,7 +210,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     /**
      * @deprecated Use doesNotEqual() instead.
      */
-    public function notEquals(self|int|string $other): bool
+    public function notEquals(int|self|string $other): bool
     {
         return $this->doesNotEqual($other);
     }
@@ -218,47 +218,47 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     /**
      * @deprecated Use doesNotEqual() to compare values or minus() to subtract.
      */
-    public function diff(self|int|string $other): bool
+    public function diff(int|self|string $other): bool
     {
         return $this->doesNotEqual($other);
     }
 
-    public function gt(self|int|string $other): bool
+    public function gt(int|self|string $other): bool
     {
         return $this->cmp($other) === 1;
     }
 
-    public function greaterThan(self|int|string $other): bool
+    public function greaterThan(int|self|string $other): bool
     {
         return $this->gt($other);
     }
 
-    public function gte(self|int|string $other): bool
+    public function gte(int|self|string $other): bool
     {
         return $this->cmp($other) >= 0;
     }
 
-    public function greaterThanOrEqual(self|int|string $other): bool
+    public function greaterThanOrEqual(int|self|string $other): bool
     {
         return $this->gte($other);
     }
 
-    public function lt(self|int|string $other): bool
+    public function lt(int|self|string $other): bool
     {
         return $this->cmp($other) === -1;
     }
 
-    public function lessThan(self|int|string $other): bool
+    public function lessThan(int|self|string $other): bool
     {
         return $this->lt($other);
     }
 
-    public function lte(self|int|string $other): bool
+    public function lte(int|self|string $other): bool
     {
         return $this->cmp($other) <= 0;
     }
 
-    public function lessThanOrEqual(self|int|string $other): bool
+    public function lessThanOrEqual(int|self|string $other): bool
     {
         return $this->lte($other);
     }
@@ -266,7 +266,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     /**
      * @deprecated Use lessThanOrEqual() instead.
      */
-    public function lessThanEqual(self|int|string $other): bool
+    public function lessThanEqual(int|self|string $other): bool
     {
         return $this->lessThanOrEqual($other);
     }
@@ -322,7 +322,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         return $this->isNegative();
     }
 
-    public static function min(self|int|string $value, self|int|string ...$values): self
+    public static function min(int|self|string $value, int|self|string ...$values): self
     {
         $min = self::from($value);
 
@@ -337,7 +337,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         return $min;
     }
 
-    public static function max(self|int|string $value, self|int|string ...$values): self
+    public static function max(int|self|string $value, int|self|string ...$values): self
     {
         $max = self::from($value);
 
@@ -356,7 +356,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     // Arithmetic Operations
     // ──────────────────────────────
 
-    public function plus(self|int|string $other, self|int|string ...$others): self
+    public function plus(int|self|string $other, int|self|string ...$others): self
     {
         $other = self::from($other);
         $scale = max($this->scale, $other->scale);
@@ -374,17 +374,17 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         return $result;
     }
 
-    public function add(self|int|string $other, self|int|string ...$others): self
+    public function add(int|self|string $other, int|self|string ...$others): self
     {
         return $this->plus($other, ...$others);
     }
 
-    public function sum(self|int|string $other, self|int|string ...$others): self
+    public function sum(int|self|string $other, int|self|string ...$others): self
     {
         return $this->plus($other, ...$others);
     }
 
-    public function minus(self|int|string $other): self
+    public function minus(int|self|string $other): self
     {
         $other = self::from($other);
         $scale = max($this->scale, $other->scale);
@@ -396,17 +396,17 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         ));
     }
 
-    public function take(self|int|string $other): self
+    public function take(int|self|string $other): self
     {
         return $this->minus($other);
     }
 
-    public function subtract(self|int|string $other): self
+    public function subtract(int|self|string $other): self
     {
         return $this->minus($other);
     }
 
-    public function times(self|int|string $other, self|int|string ...$others): self
+    public function times(int|self|string $other, int|self|string ...$others): self
     {
         $other = self::from($other);
         $scale = $this->scale + $other->scale;
@@ -424,12 +424,12 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         return $result;
     }
 
-    public function mul(self|int|string $other, self|int|string ...$others): self
+    public function mul(int|self|string $other, int|self|string ...$others): self
     {
         return $this->times($other, ...$others);
     }
 
-    public function multiply(self|int|string $other, self|int|string ...$others): self
+    public function multiply(int|self|string $other, int|self|string ...$others): self
     {
         return $this->times($other, ...$others);
     }
@@ -461,7 +461,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
      * @throws DivisionByZeroException
      * @throws ScaleCannotBeNegativeException
      */
-    public function dividedBy(self|int|string $other, null|int $scale = null): self
+    public function dividedBy(int|self|string $other, null|int $scale = null): self
     {
         return (new DecimalDivider)->divide(
             $this,
@@ -474,7 +474,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
      * @throws DivisionByZeroException
      * @throws ScaleCannotBeNegativeException
      */
-    public function div(self|int|string $other, null|int $scale = null): self
+    public function div(int|self|string $other, null|int $scale = null): self
     {
         return $this->dividedBy($other, scale: $scale);
     }
@@ -486,7 +486,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
      *
      * @throws DivisionByZeroException
      */
-    public function mod(self|int|string $other): self
+    public function mod(int|self|string $other): self
     {
         $other = self::from($other);
 
@@ -504,7 +504,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     /**
      * @throws DivisionByZeroException
      */
-    public function modulo(self|int|string $other): self
+    public function modulo(int|self|string $other): self
     {
         return $this->mod($other);
     }
@@ -512,7 +512,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     /**
      * @throws DivisionByZeroException
      */
-    public function remainder(self|int|string $other): self
+    public function remainder(int|self|string $other): self
     {
         return $this->mod($other);
     }
