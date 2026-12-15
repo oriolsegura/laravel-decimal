@@ -110,6 +110,18 @@ Laravel Decimal includes a robust, zero-dependency mathematical expression parse
 echo Decimal::resolve('(10.5 + 2) * -1.5 / 2'); // '-9.375'
 ```
 
+Expressions use decimal literals, parentheses, and the binary operators `+`,
+`-`, `*`, and `/`. Multiplication and division bind more tightly than
+addition and subtraction. Operators at the same precedence evaluate from left
+to right.
+
+A literal has one or more digits (`0`–`9`), optionally followed by a decimal
+point and one or more digits. A single unary `+` or `-` may precede a literal,
+including after a binary operator (`10 - -2`). Whitespace can separate tokens,
+including a unary sign and its literal. Scientific notation, repeated unary
+signs, signed groups such as `-(2 + 3)`, implicit multiplication, and function
+calls are unsupported.
+
 Thanks to the `__toString()` implementation, you can even interpolate existing Decimal instances directly into your expression strings for ultimate readability:
 
 ```php

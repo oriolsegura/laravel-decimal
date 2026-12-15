@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace OriolSegura\Decimal\Tests\Unit\Expression;
 
 use OriolSegura\Decimal\Exceptions\InvalidExpressionException;
-use OriolSegura\Decimal\Exceptions\UnknownMathematicalOperatorException;
 use OriolSegura\Decimal\ExpressionEvaluator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -39,7 +38,7 @@ final class ExpressionEvaluatorTest extends TestCase
 
     public static function malformedExpressionProvider(): iterable
     {
-        yield 'repeated unary minus' => ['--5', UnknownMathematicalOperatorException::class];
+        yield 'repeated unary minus' => ['--5', InvalidExpressionException::class];
         yield 'misplaced parenthesis' => ['1 ( 2 + 3', InvalidExpressionException::class];
     }
 }
