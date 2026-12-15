@@ -95,6 +95,13 @@ echo $result; // "28.00" (new Decimal instance with the result)
 
 Additionally, a `Decimal::zero()` static method is available for convenience.
 
+#### Migrating nullable construction to v1.0.0
+
+Starting in v1.0.0, `Decimal::from(null)` throws a `TypeError`. Replace
+`Decimal::from($value)` with `Decimal::parse($value)` wherever a nullable input
+should produce zero. Nullable Eloquent attributes cast to `Decimal` continue
+to preserve `null`.
+
 ### Safe Expression Evaluator
 
 Laravel Decimal includes a robust, zero-dependency mathematical expression parser based on the [Shunting yard algorithm](https://en.wikipedia.org/wiki/Shunting_yard_algorithm).
