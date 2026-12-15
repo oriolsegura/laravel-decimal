@@ -9,7 +9,7 @@ use OriolSegura\Decimal\Decimal;
 
 if (! function_exists(__NAMESPACE__ . '\\sum')) {
     /**
-     * Helper function to reduce a list of items by addition.
+     * Add the values to the initial decimal, ignoring their keys.
      *
      * @template TKey of array-key
      * @template TValue of Decimal|int|string
@@ -19,8 +19,13 @@ if (! function_exists(__NAMESPACE__ . '\\sum')) {
     function sum(array|Arrayable $values, null|Decimal|int|string $initial = null): Decimal
     {
         $items = $values instanceof Arrayable ? $values->toArray() : $values;
+        $total = Decimal::parse($initial);
 
-        return Decimal::parse($initial)->sum(...$items);
+        foreach ($items as $item) {
+            $total = $total->plus($item);
+        }
+
+        return $total;
     }
 }
 
