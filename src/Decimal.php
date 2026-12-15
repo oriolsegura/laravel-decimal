@@ -38,15 +38,10 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
      *
      * @throws WrongDecimalFormatException If the format is invalid.
      */
-    public static function from(self|int|string|null $value): self
+    public static function from(self|int|string $value): self
     {
         if ($value instanceof self) {
             return $value;
-        }
-
-        if (is_null($value)) {
-            trigger_error('Passing null to Decimal::from() is deprecated and will throw a TypeError in future versions. Use Decimal::parse() instead.', E_USER_DEPRECATED);
-            $value = 0;
         }
 
         [$strValue, $scale] = self::validateAndAnalyze($value);
