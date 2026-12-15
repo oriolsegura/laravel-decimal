@@ -22,6 +22,9 @@ final class ConstructionTest extends TestCase
         self::assertSame($scale, $decimal->getScale());
     }
 
+    /**
+     * @return iterable<string, array{int|string, string, int}>
+     */
     public static function constructionProvider(): iterable
     {
         yield 'integer' => [10, '10', 0];
@@ -47,6 +50,9 @@ final class ConstructionTest extends TestCase
         self::assertSame($scale, $decimal->getScale());
     }
 
+    /**
+     * @return iterable<string, array{null|string, string, int}>
+     */
     public static function parseProvider(): iterable
     {
         yield 'null becomes zero' => [null, '0', 0];
@@ -58,6 +64,7 @@ final class ConstructionTest extends TestCase
     {
         $this->expectException(TypeError::class);
 
+        // @phpstan-ignore argument.type (Tests the native TypeError for an invalid caller)
         Decimal::from(null);
     }
 }

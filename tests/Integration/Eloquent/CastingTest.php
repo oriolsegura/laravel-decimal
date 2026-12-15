@@ -43,6 +43,7 @@ final class CastingTest extends TestCase
             $product->price_decimal = 'invalid';
         } finally {
             self::assertSame('19.99', $product->getAttributes()['price_decimal']);
+            self::assertInstanceOf(Decimal::class, $product->price_decimal);
             self::assertSame('19.99', $product->price_decimal->toString());
         }
     }
@@ -51,7 +52,8 @@ final class CastingTest extends TestCase
     public function decimal_attributes_support_arithmetic(): void
     {
         $product = new Product(['price_decimal' => '10.00']);
-        $result  = $product->price_decimal->add('5.50');
+        self::assertNotNull($product->price_decimal);
+        $result = $product->price_decimal->add('5.50');
 
         self::assertSame('15.5', $result->toString());
         self::assertSame(1, $result->getScale());

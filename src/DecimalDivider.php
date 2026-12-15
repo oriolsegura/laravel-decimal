@@ -228,6 +228,8 @@ final class DecimalDivider
     /**
      * Return the unsigned integer coefficient of a decimal,
      * without leading zeros.
+     *
+     * @return numeric-string
      */
     private function unsignedCoefficient(Decimal $decimal): string
     {
@@ -236,12 +238,19 @@ final class DecimalDivider
             characters: '-0',
         );
 
-        return $coefficient === '' ? '0' : $coefficient;
+        /** @var numeric-string $digits */
+        $digits = $coefficient === '' ? '0' : $coefficient;
+
+        return $digits;
     }
 
     /**
      * Compute the greatest common divisor of two non-negative
      * integers using the Euclidean algorithm.
+     *
+     * @param  numeric-string  $a
+     * @param  numeric-string  $b
+     * @return numeric-string
      */
     private function greatestCommonDivisor(
         string $a,

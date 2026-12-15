@@ -18,6 +18,9 @@ final class UnaryOperationsTest extends TestCase
         self::assertSame($expected, Decimal::from($value)->abs()->toString());
     }
 
+    /**
+     * @return iterable<string, array{string, string}>
+     */
     public static function absProvider(): iterable
     {
         yield 'negative' => ['-42.75', '42.75'];

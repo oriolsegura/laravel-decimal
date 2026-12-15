@@ -42,6 +42,9 @@ final class DecimalCasterTest extends TestCase
         );
     }
 
+    /**
+     * @return iterable<string, array{null|Decimal|int|string, null|string}>
+     */
     public static function validCastInputProvider(): iterable
     {
         yield 'null' => [null, null];
@@ -98,6 +101,9 @@ final class DecimalCasterTest extends TestCase
         );
     }
 
+    /**
+     * @return iterable<string, array{string, string}>
+     */
     public static function castNormalizationProvider(): iterable
     {
         yield 'leading zeros' => ['000123', '123'];
@@ -144,6 +150,9 @@ final class DecimalCasterTest extends TestCase
         $caster->set($model, 'amount', $value, []);
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
     public static function invalidCastFormatProvider(): iterable
     {
         yield 'empty string' => [''];
@@ -176,9 +185,13 @@ final class DecimalCasterTest extends TestCase
 
         $this->expectException(TypeError::class);
 
+        // @phpstan-ignore argument.type (Exercises invalid input at the Eloquent cast boundary)
         $caster->set($model, 'amount', $value, []);
     }
 
+    /**
+     * @return iterable<string, array{mixed}>
+     */
     public static function unsupportedCastTypeProvider(): iterable
     {
         yield 'positive float' => [123.45];

@@ -12,6 +12,9 @@ use PHPUnit\Framework\TestCase;
 
 final class RoundingTest extends TestCase
 {
+    /**
+     * @param  array{0?: int}  $arguments
+     */
     #[Test]
     #[DataProvider('truncateProvider')]
     public function truncation_rounds_toward_zero(string $value, array $arguments, string $expected): void
@@ -19,6 +22,9 @@ final class RoundingTest extends TestCase
         self::assertSame($expected, Decimal::from($value)->truncate(...$arguments)->toString());
     }
 
+    /**
+     * @return iterable<string, array{string, array{0?: int}, string}>
+     */
     public static function truncateProvider(): iterable
     {
         yield 'positive fraction' => ['12.349', [2], '12.34'];
@@ -30,6 +36,9 @@ final class RoundingTest extends TestCase
         yield 'default scale' => ['10.55', [], '10'];
     }
 
+    /**
+     * @param  array{0?: int}  $arguments
+     */
     #[Test]
     #[DataProvider('roundProvider')]
     public function round_rounds_half_up(string $value, array $arguments, string $expected): void
@@ -37,6 +46,9 @@ final class RoundingTest extends TestCase
         self::assertSame($expected, Decimal::from($value)->round(...$arguments)->toString());
     }
 
+    /**
+     * @return iterable<string, array{string, array{0?: int}, string}>
+     */
     public static function roundProvider(): iterable
     {
         yield 'positive fraction' => ['12.349', [2], '12.35'];
@@ -48,6 +60,9 @@ final class RoundingTest extends TestCase
         yield 'default scale' => ['10.55', [], '11'];
     }
 
+    /**
+     * @param  array{0?: int}  $arguments
+     */
     #[Test]
     #[DataProvider('ceilProvider')]
     public function ceil_rounds_toward_positive_infinity(string $value, array $arguments, string $expected): void
@@ -55,6 +70,9 @@ final class RoundingTest extends TestCase
         self::assertSame($expected, Decimal::from($value)->ceil(...$arguments)->toString());
     }
 
+    /**
+     * @return iterable<string, array{string, array{0?: int}, string}>
+     */
     public static function ceilProvider(): iterable
     {
         yield 'positive to integer' => ['12.01', [0], '13'];
@@ -70,6 +88,9 @@ final class RoundingTest extends TestCase
         yield 'one fractional digit' => ['10.55', [1], '10.6'];
     }
 
+    /**
+     * @param  array{0?: int}  $arguments
+     */
     #[Test]
     #[DataProvider('floorProvider')]
     public function floor_rounds_toward_negative_infinity(string $value, array $arguments, string $expected): void
@@ -77,6 +98,9 @@ final class RoundingTest extends TestCase
         self::assertSame($expected, Decimal::from($value)->floor(...$arguments)->toString());
     }
 
+    /**
+     * @return iterable<string, array{string, array{0?: int}, string}>
+     */
     public static function floorProvider(): iterable
     {
         yield 'positive fraction at default scale' => ['2.7', [], '2'];
@@ -100,6 +124,9 @@ final class RoundingTest extends TestCase
         self::assertSame($decimal, $decimal->$method($scale));
     }
 
+    /**
+     * @return iterable<string, array{string, int}>
+     */
     public static function unchangedRoundingProvider(): iterable
     {
         yield 'round at equal scale' => ['round', 2];
@@ -117,6 +144,9 @@ final class RoundingTest extends TestCase
         Decimal::from('10.5')->$method(-1);
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
     public static function negativeRoundingScaleProvider(): iterable
     {
         yield 'truncate' => ['truncate'];

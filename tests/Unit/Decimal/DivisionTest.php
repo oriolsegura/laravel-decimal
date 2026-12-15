@@ -104,6 +104,9 @@ final class DivisionTest extends TestCase
         self::assertSame(strlen(explode('.', $expected, 2)[1] ?? ''), $result->getScale());
     }
 
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
     public static function automaticDivisionProvider(): iterable
     {
         yield 'round down' => [
@@ -255,6 +258,9 @@ final class DivisionTest extends TestCase
         );
     }
 
+    /**
+     * @return iterable<int, array{string, string}>
+     */
     public static function divisionScaleConsistencyProvider(): iterable
     {
         yield ['1', '3'];
@@ -279,6 +285,9 @@ final class DivisionTest extends TestCase
         self::assertSame($expected, Decimal::from($value)->dividedBy($divisor, $scale)->toString());
     }
 
+    /**
+     * @return iterable<string, array{string, string, int, string}>
+     */
     public static function explicitDivisionProvider(): iterable
     {
         yield 'zero scale rounds an exact midpoint to an integer' => ['5', '2', 0, '3'];
@@ -300,16 +309,23 @@ final class DivisionTest extends TestCase
         yield 'high precision negative carry' => ['-1.234567890123456789012345678909', '1', 29, '-1.23456789012345678901234567891'];
     }
 
+    /**
+     * @param  array{0?: string}  $arguments
+     */
     #[Test]
     #[DataProvider('automaticDivisionAliasProvider')]
     public function division_aliases_use_automatic_precision(string $method, string $value, array $arguments): void
     {
         $result = Decimal::from($value)->$method(...$arguments);
+        self::assertInstanceOf(Decimal::class, $result);
 
         self::assertSame('0.' . str_repeat('0', 13) . '333333333333', $result->toString());
         self::assertSame(25, $result->getScale());
     }
 
+    /**
+     * @return iterable<string, array{string, string, array{0?: string}}>
+     */
     public static function automaticDivisionAliasProvider(): iterable
     {
         yield 'division alias' => ['div', '1', ['30000000000000']];
@@ -334,6 +350,9 @@ final class DivisionTest extends TestCase
         }
     }
 
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
     public static function globalBcMathScaleProvider(): iterable
     {
         yield 'repeating quotient' => ['2', '300', '0.00666666666667'];
@@ -351,6 +370,9 @@ final class DivisionTest extends TestCase
         self::assertSame(12, $result->getScale());
     }
 
+    /**
+     * @param  array{0?: int}  $arguments
+     */
     #[Test]
     #[DataProvider('divisionByOneProvider')]
     public function division_by_one_reuses_existing_instance(array $arguments): void
@@ -360,6 +382,9 @@ final class DivisionTest extends TestCase
         self::assertSame($decimal, $decimal->dividedBy(1, ...$arguments));
     }
 
+    /**
+     * @return iterable<string, array{array{0?: int}}>
+     */
     public static function divisionByOneProvider(): iterable
     {
         yield 'automatic scale' => [[]];

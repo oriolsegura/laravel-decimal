@@ -39,6 +39,7 @@ final readonly class ExpressionEvaluator
     {
         preg_match_all('/[0-9.]+|\S/', $expression, $matches);
 
+        /** @var list<non-empty-string> */
         return $matches[0];
     }
 
@@ -117,6 +118,7 @@ final readonly class ExpressionEvaluator
             $output[] = $op;
         }
 
+        /** @var non-empty-list<Decimal|key-of<self::PRECEDENCE>> $output */
         return $output;
     }
 
@@ -127,6 +129,7 @@ final readonly class ExpressionEvaluator
      */
     private function evaluateRpn(array $rpnTokens): Decimal
     {
+        /** @var list<Decimal> $stack */
         $stack = [];
 
         foreach ($rpnTokens as $token) {
@@ -136,8 +139,10 @@ final readonly class ExpressionEvaluator
                 continue;
             }
 
+            /** @var Decimal $right */
             $right = array_pop($stack);
-            $left  = array_pop($stack);
+            /** @var Decimal $left */
+            $left = array_pop($stack);
 
             $stack[] = match ($token) {
                 '+' => $left->plus($right),

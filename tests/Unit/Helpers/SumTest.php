@@ -13,6 +13,9 @@ use function OriolSegura\sum;
 
 final class SumTest extends TestCase
 {
+    /**
+     * @param  array{0?: int}  $arguments
+     */
     #[Test]
     #[DataProvider('initialValueProvider')]
     public function array_inputs_are_summed_from_the_given_initial_value(array $arguments, string $expected): void
@@ -22,6 +25,9 @@ final class SumTest extends TestCase
         self::assertSame($expected, sum($values, ...$arguments)->toString());
     }
 
+    /**
+     * @return iterable<string, array{array{0?: int}, string}>
+     */
     public static function initialValueProvider(): iterable
     {
         yield 'implicit zero' => [[], '11'];

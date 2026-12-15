@@ -29,6 +29,9 @@ final class SerializationTest extends TestCase
         self::assertSame(['price_decimal' => $value], json_decode($product->toJson(), true, flags: JSON_THROW_ON_ERROR));
     }
 
+    /**
+     * @return iterable<string, array{null|string}>
+     */
     public static function serializedValueProvider(): iterable
     {
         yield 'decimal string' => ['99.99'];

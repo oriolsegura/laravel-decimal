@@ -18,6 +18,10 @@ use PHPUnit\Framework\TestCase;
 
 final class ExceptionMessagesTest extends TestCase
 {
+    /**
+     * @param  class-string<\Throwable>  $exception
+     * @param  list<array<int, string>|bool|int|string>  $arguments
+     */
     #[Test]
     #[DataProvider('exceptionMessageProvider')]
     public function exceptions_describe_the_failure(string $exception, array $arguments, string $expected): void
@@ -25,6 +29,9 @@ final class ExceptionMessagesTest extends TestCase
         self::assertSame($expected, (new $exception(...$arguments))->getMessage());
     }
 
+    /**
+     * @return iterable<string, array{class-string<\Throwable>, list<array<int, string>|bool|int|string>, string}>
+     */
     public static function exceptionMessageProvider(): iterable
     {
         yield 'division by zero' => [DivisionByZeroException::class, [], 'Attempt to divide by zero'];
@@ -48,6 +55,9 @@ final class ExceptionMessagesTest extends TestCase
         Decimal::from($value);
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
     public static function invalidDecimalProvider(): iterable
     {
         yield 'nonnumeric input' => ['abc'];
