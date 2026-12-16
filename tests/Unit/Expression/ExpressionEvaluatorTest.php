@@ -54,6 +54,12 @@ final class ExpressionEvaluatorTest extends TestCase
      */
     public static function validExpressionProvider(): iterable
     {
+        yield 'unsigned exponent before addition' => ['1e3 + 2', '1002', 0];
+        yield 'opposite exponent signs' => ['1e-3 * 1e3', '1', 0];
+        yield 'exponent sign next to subtraction' => ['1e+3-2E2', '800', 0];
+        yield 'signed scientific coefficient' => ['-2.5e2+50', '-200', 0];
+        yield 'grouped scientific operands' => ['(1e2 + 2e2) / 3', '100', 0];
+        yield 'subtraction and unary minus after exponent' => ['1e-3--2e-3', '0.003', 3];
         yield 'single integer' => ['42', '42', 0];
         yield 'single decimal' => ['0012.50', '12.5', 1];
         yield 'single negative decimal' => ['-04.1250', '-4.125', 3];
@@ -125,7 +131,7 @@ final class ExpressionEvaluatorTest extends TestCase
         yield 'missing right operand' => ['1 +', InvalidExpressionException::class];
         yield 'missing operand inside group' => ['(1 +)', InvalidExpressionException::class];
         yield 'signed group' => ['-(2 + 3)', InvalidExpressionException::class];
-        yield 'scientific notation' => ['1e3 + 2', UnknownMathematicalOperatorException::class];
+        yield 'repeated exponent sign' => ['1e--3 + 2', WrongDecimalFormatException::class];
         yield 'multiple decimal points' => ['1.2.3 + 4', WrongDecimalFormatException::class];
         yield 'missing integer digits' => ['.5 + 2', WrongDecimalFormatException::class];
         yield 'missing fractional digits' => ['1. + 2', WrongDecimalFormatException::class];
@@ -159,7 +165,9 @@ final class ExpressionEvaluatorTest extends TestCase
         yield 'adjacent numbers at end of input' => ['1 2', InvalidExpressionException::class];
         yield 'invalid syntax after division by zero' => ['1 / 0 +', InvalidExpressionException::class];
         yield 'signed group after an operator' => ['1 + -(2)', InvalidExpressionException::class];
-        yield 'scientific notation with a signed exponent' => ['2E-3', UnknownMathematicalOperatorException::class];
+        yield 'split exponent' => ['1e +3', WrongDecimalFormatException::class];
+        yield 'adjacent scientific and integer literals' => ['1e3 2', InvalidExpressionException::class];
+        yield 'implicit multiplication with scientific literal' => ['2(1e3)', InvalidExpressionException::class];
 
         yield 'malformed implicit multiplication with trailing operator' => [
             '1(2)+',

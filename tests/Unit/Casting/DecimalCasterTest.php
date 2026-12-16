@@ -160,7 +160,7 @@ final class DecimalCasterTest extends TestCase
         yield 'alphabetic string' => ['invalid'];
         yield 'alphanumeric string' => ['123abc'];
         yield 'multiple decimal points' => ['1.2.3'];
-        yield 'scientific notation' => ['1e5'];
+        yield 'malformed exponent' => ['1e+'];
         yield 'decimal comma' => ['123,45'];
         yield 'thousands separator' => ['1,234.56'];
         yield 'internal whitespace' => ['12 34'];

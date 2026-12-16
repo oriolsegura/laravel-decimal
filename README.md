@@ -80,7 +80,23 @@ $product->save();
 
 ### Creation & Arithmetic
 
-You can create a Decimal from a string, integer or another Decimal.
+You can create a Decimal from a string, integer or another Decimal. Strings
+accept a signed or unsigned integer or fixed-point coefficient, optionally
+followed by `e` or `E` and a signed or unsigned integer exponent. For example,
+`Decimal::from('12.50e-1')->toString()` returns `'1.25'`. Arithmetic, casts,
+and JSON serialization use the exact fixed-point value.
+
+There is no fixed exponent cutoff. A syntactically valid zero coefficient
+normalizes directly to `0`, even with an exponent outside PHP’s integer range.
+For other coefficients, the exponent, decimal point position, scale, and
+fixed-point string length must fit the runtime’s native integers.
+`DecimalRepresentationOverflowException` signals an unrepresentable result.
+Malformed literals throw `WrongDecimalFormatException`.
+
+Arbitrary precision still requires memory proportional to the expanded value.
+The size check cannot guarantee an allocation will succeed. Temporary strings,
+allocator overhead, and operating system limits can exhaust memory, including
+when PHP’s `memory_limit` is unlimited.
 
 ```php
 $val = Decimal::from('10.50');
@@ -118,7 +134,8 @@ to right.
 A literal has one or more digits (`0`–`9`), optionally followed by a decimal
 point and one or more digits. A single unary `+` or `-` may precede a literal,
 including after a binary operator (`10 - -2`). Whitespace can separate tokens,
-including a unary sign and its literal. Scientific notation, repeated unary
+including a unary sign and its literal. A scientific literal such as `1e-3`
+must keep its exponent and exponent sign together with the coefficient. Repeated unary
 signs, signed groups such as `-(2 + 3)`, implicit multiplication, and function
 calls are unsupported.
 

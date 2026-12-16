@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace OriolSegura\Decimal;
 
+use OriolSegura\Decimal\Exceptions\DecimalRepresentationOverflowException;
 use OriolSegura\Decimal\Exceptions\DivisionByZeroException;
 use OriolSegura\Decimal\Exceptions\InvalidExpressionException;
 use OriolSegura\Decimal\Exceptions\UnknownMathematicalOperatorException;
 use OriolSegura\Decimal\Exceptions\WrongDecimalFormatException;
 
+/**
+ * @internal
+ */
 final readonly class ExpressionEvaluator
 {
     private const PRECEDENCE = [
@@ -19,6 +23,7 @@ final readonly class ExpressionEvaluator
     ];
 
     /**
+     * @throws DecimalRepresentationOverflowException
      * @throws DivisionByZeroException
      * @throws InvalidExpressionException
      * @throws UnknownMathematicalOperatorException
@@ -37,7 +42,7 @@ final readonly class ExpressionEvaluator
      */
     private function tokenize(string $expression): array
     {
-        preg_match_all('/[0-9.]+|\S/', $expression, $matches);
+        preg_match_all('/[0-9.]++(?:[eE][+-]?[0-9.]*)?|\S/', $expression, $matches);
 
         /** @var list<non-empty-string> */
         return $matches[0];
@@ -47,6 +52,7 @@ final readonly class ExpressionEvaluator
      * @param  list<non-empty-string>  $tokens
      * @return non-empty-list<Decimal|key-of<self::PRECEDENCE>>
      *
+     * @throws DecimalRepresentationOverflowException
      * @throws InvalidExpressionException
      * @throws UnknownMathematicalOperatorException
      * @throws WrongDecimalFormatException

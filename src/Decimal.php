@@ -9,6 +9,7 @@ use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Contracts\Database\Eloquent\SerializesCastableAttributes;
 use Illuminate\Database\Eloquent\Model;
 use JsonSerializable;
+use OriolSegura\Decimal\Exceptions\DecimalRepresentationOverflowException;
 use OriolSegura\Decimal\Exceptions\DivisionByZeroException;
 use OriolSegura\Decimal\Exceptions\FractionalValueException;
 use OriolSegura\Decimal\Exceptions\IntegerOverflowException;
@@ -37,6 +38,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     /**
      * Create a new Decimal instance from a string, integer, or another Decimal.
      *
+     * @throws DecimalRepresentationOverflowException
      * @throws WrongDecimalFormatException If the format is invalid.
      */
     public static function from(int|self|string $value): self
@@ -45,7 +47,11 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
             return $value;
         }
 
-        [$strValue, $scale] = self::validateAndAnalyze($value);
+        if (is_int($value)) {
+            return new self((string) $value, 0);
+        }
+
+        [$strValue, $scale] = DecimalLiteralParser::parse($value);
 
         return new self($strValue, $scale);
     }
@@ -54,6 +60,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
      * Create a new Decimal instance from a string, integer, or another Decimal.
      * Null is allowed and will return a zero-value Decimal.
      *
+     * @throws DecimalRepresentationOverflowException
      * @throws WrongDecimalFormatException If the format is invalid.
      */
     public static function parse(null|int|self|string $value): self
@@ -62,47 +69,9 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     }
 
     /**
-     * Validate and normalize a decimal into its canonical representation.
-     *
-     * @return array{numeric-string, int}
-     *
-     * @throws WrongDecimalFormatException
-     */
-    private static function validateAndAnalyze(int|string $value): array
-    {
-        if (is_int($value)) {
-            return [(string) $value, 0];
-        }
-
-        $value = trim($value);
-
-        if (! preg_match('/\A([+-]?)([0-9]+)(?:\.([0-9]+))?\z/', $value, $matches)) {
-            throw new WrongDecimalFormatException($value);
-        }
-
-        $integer  = ltrim($matches[2], '0');
-        $fraction = rtrim($matches[3] ?? '', '0');
-
-        if ($integer === '') {
-            $integer = '0';
-        }
-
-        if ($integer === '0' && $fraction === '') {
-            return ['0', 0];
-        }
-
-        $prefix = $matches[1] === '-' ? '-' : '';
-        $scale  = strlen($fraction);
-
-        /** @var numeric-string $normalized */
-        $normalized = $prefix . $integer . ($scale === 0 ? '' : '.' . $fraction);
-
-        return [$normalized, $scale];
-    }
-
-    /**
      * Resolve a mathematical expression string into a Decimal instance.
      *
+     * @throws DecimalRepresentationOverflowException
      * @throws DivisionByZeroException
      * @throws InvalidExpressionException
      * @throws UnknownMathematicalOperatorException
