@@ -31,6 +31,7 @@ final class NormalizationTest extends TestCase
         yield 'negative zero' => ['-0.000', '0', 0];
         yield 'integer with fractional zeros' => ['001.00', '1', 0];
         yield 'unsigned exponent' => ['1e3', '1000', 0];
+        yield 'two-digit exponent beginning with nine' => ['1e99', '1' . str_repeat('0', 99), 0];
         yield 'uppercase exponent' => ['1E3', '1000', 0];
         yield 'positive exponent' => ['1e+3', '1000', 0];
         yield 'negative exponent' => ['1e-3', '0.001', 3];

@@ -11,11 +11,13 @@ use PHPUnit\Framework\TestCase;
 final class SerializationTest extends TestCase
 {
     #[Test]
-    public function serializes_to_a_json_string(): void
+    public function scientific_literal_serializes_as_a_canonical_fixed_point_string(): void
     {
-        $decimal = Decimal::from('123.45');
+        $decimal = Decimal::from('-1.2300e-8');
 
-        self::assertSame('123.45', $decimal->jsonSerialize());
-        self::assertSame('"123.45"', json_encode($decimal));
+        self::assertSame('-0.0000000123', (string) $decimal);
+
+        self::assertSame('-0.0000000123', $decimal->jsonSerialize());
+        self::assertSame('"-0.0000000123"', json_encode($decimal));
     }
 }

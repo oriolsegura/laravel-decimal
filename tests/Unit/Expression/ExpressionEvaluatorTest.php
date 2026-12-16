@@ -165,6 +165,10 @@ final class ExpressionEvaluatorTest extends TestCase
         yield 'adjacent numbers at end of input' => ['1 2', InvalidExpressionException::class];
         yield 'invalid syntax after division by zero' => ['1 / 0 +', InvalidExpressionException::class];
         yield 'signed group after an operator' => ['1 + -(2)', InvalidExpressionException::class];
+        yield 'incomplete signed exponent' => ['3 * 2E-', WrongDecimalFormatException::class];
+        yield 'fractional exponent' => ['1e2.5 + 3', WrongDecimalFormatException::class];
+        yield 'second exponent marker after a complete literal' => ['1e3E2', UnknownMathematicalOperatorException::class];
+        yield 'whitespace between exponent sign and digits' => ["2e-\t3", WrongDecimalFormatException::class];
         yield 'split exponent' => ['1e +3', WrongDecimalFormatException::class];
         yield 'adjacent scientific and integer literals' => ['1e3 2', InvalidExpressionException::class];
         yield 'implicit multiplication with scientific literal' => ['2(1e3)', InvalidExpressionException::class];

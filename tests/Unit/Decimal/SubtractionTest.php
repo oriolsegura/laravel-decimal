@@ -24,4 +24,10 @@ final class SubtractionTest extends TestCase
     {
         self::assertSame('5', Decimal::from(10)->minus(5)->toString());
     }
+
+    #[Test]
+    public function subtraction_accepts_scientific_string_operands(): void
+    {
+        self::assertSame('800', Decimal::from(1000)->minus('2e2')->toString());
+    }
 }

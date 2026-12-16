@@ -39,4 +39,10 @@ final class AdditionTest extends TestCase
 
         self::assertSame($integer . '.0000000000000000000000000000000000000001', Decimal::from($integer)->plus('0.0000000000000000000000000000000000000001')->toString());
     }
+
+    #[Test]
+    public function addition_accepts_scientific_string_operands(): void
+    {
+        self::assertSame('0.3', Decimal::from('0.2')->plus('1e-1')->toString());
+    }
 }

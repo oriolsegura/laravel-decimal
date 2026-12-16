@@ -26,4 +26,10 @@ final class MultiplicationTest extends TestCase
 
         self::assertSame('1' . str_repeat('0', 60), Decimal::from($factor)->times($factor)->toString());
     }
+
+    #[Test]
+    public function multiplication_accepts_scientific_string_operands(): void
+    {
+        self::assertSame('2.5', Decimal::from('1e-3')->times('2.5e3')->toString());
+    }
 }

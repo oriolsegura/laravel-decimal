@@ -6,6 +6,8 @@ namespace OriolSegura;
 
 use Illuminate\Contracts\Support\Arrayable;
 use OriolSegura\Decimal\Decimal;
+use OriolSegura\Decimal\Exceptions\DecimalRepresentationOverflowException;
+use OriolSegura\Decimal\Exceptions\WrongDecimalFormatException;
 
 if (! function_exists(__NAMESPACE__ . '\\sum')) {
     /**
@@ -15,6 +17,9 @@ if (! function_exists(__NAMESPACE__ . '\\sum')) {
      * @template TValue of Decimal|int|string
      *
      * @param  array<TKey, TValue>|Arrayable<TKey, TValue>  $values
+     *
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
      */
     function sum(array|Arrayable $values, null|Decimal|int|string $initial = null): Decimal
     {

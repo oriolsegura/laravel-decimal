@@ -14,16 +14,17 @@ final class ModulusTest extends TestCase
 {
     #[Test]
     #[DataProvider('modulusProvider')]
-    public function modulus_returns_expected_remainder(string $value, string $divisor, string $expected): void
+    public function modulus_returns_expected_remainder(int|string $value, string $divisor, string $expected): void
     {
         self::assertSame($expected, Decimal::from($value)->mod($divisor)->toString());
     }
 
     /**
-     * @return iterable<string, array{string, string, string}>
+     * @return iterable<string, array{int|string, string, string}>
      */
     public static function modulusProvider(): iterable
     {
+        yield 'scientific divisor' => [1050, '1e2', '50'];
         yield 'integer operands' => ['10', '3', '1'];
         yield 'fractional dividend' => ['10.5', '3', '1.5'];
         yield 'fractional operands' => ['5.5', '2.5', '0.5'];

@@ -104,6 +104,7 @@ final class ConstructionTest extends TestCase
         yield 'decimal point below native minimum' => ['0.01e' . PHP_INT_MIN];
         yield 'scale exceeds native maximum' => ['1e' . PHP_INT_MIN];
         yield 'fractional prefix exceeds maximum length' => ['1e-' . PHP_INT_MAX];
+        yield 'negative fractional prefix exceeds maximum length by one' => ['-1e-' . (PHP_INT_MAX - 2)];
         yield 'negative sign exceeds maximum length' => ['-1e' . (PHP_INT_MAX - 1)];
     }
 

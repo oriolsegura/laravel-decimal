@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OriolSegura\Decimal\Tests\Unit\Exceptions;
 
 use OriolSegura\Decimal\Decimal;
+use OriolSegura\Decimal\Exceptions\DecimalRepresentationOverflowException;
 use OriolSegura\Decimal\Exceptions\DivisionByZeroException;
 use OriolSegura\Decimal\Exceptions\FractionalValueException;
 use OriolSegura\Decimal\Exceptions\IntegerOverflowException;
@@ -36,6 +37,7 @@ final class ExceptionMessagesTest extends TestCase
     {
         yield 'division by zero' => [DivisionByZeroException::class, [], 'Attempt to divide by zero'];
         yield 'fractional value' => [FractionalValueException::class, ['1.3'], 'Cannot convert a fractional decimal to an integer: 1.3'];
+        yield 'fixed-point representation overflow' => [DecimalRepresentationOverflowException::class, [], 'Decimal exceeds the runtime limits for a fixed-point representation.'];
         yield 'integer overflow' => [IntegerOverflowException::class, ['big_number'], 'Decimal is outside the native PHP integer range: big_number'];
         yield 'invalid expression' => [InvalidExpressionException::class, [], 'Invalid mathematical expression'];
         yield 'unsupported operator' => [UnknownMathematicalOperatorException::class, ['%'], 'Unknown operator: %'];
