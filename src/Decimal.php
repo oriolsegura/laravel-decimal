@@ -526,20 +526,6 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     /**
      * Divide the current value by another value.
      *
-     * When no scale is provided:
-     * - Terminating decimal expansions are represented exactly.
-     * - Non-terminating decimal expansions are rounded using
-     *   a magnitude-aware automatic scale.
-     *
-     * When a scale is explicitly provided, the result is
-     * rounded to that scale using Half-Up Rounding.
-     *
-     * @throws DivisionByZeroException
-     * @throws ScaleCannotBeNegativeException
-     */
-    /**
-     * Divide the current value by another value.
-     *
      * When no scale is provided, terminating decimal expansions
      * are represented exactly and non-terminating expansions
      * are rounded using a magnitude-aware automatic scale.
@@ -769,8 +755,6 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     /**
      * Check if the value represents a whole number (has no significant decimals).
-     *
-     * Relies on validateAndAnalyze to adjust the scale correctly.
      */
     public function isInteger(): bool
     {
