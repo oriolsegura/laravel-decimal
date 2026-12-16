@@ -108,6 +108,8 @@ final class DecimalCasterTest extends TestCase
     {
         yield 'leading zeros' => ['000123', '123'];
 
+        yield 'scientific notation' => ['+001.2300E+3', '1230'];
+
         yield 'trailing zeros' => ['123.4500', '123.45'];
 
         yield 'leading and trailing zeros' => [
@@ -138,6 +140,29 @@ final class DecimalCasterTest extends TestCase
     }
 
     #[Test]
+    public function caster_reads_a_scientific_literal_as_a_decimal(): void
+    {
+        $caster = Decimal::castUsing([]);
+        $model  = new class extends Model {};
+
+        $decimal = $caster->get($model, 'amount', '-2.50e-3', []);
+
+        self::assertNotNull($decimal);
+        self::assertSame('-0.0025', $decimal->toString());
+    }
+
+    #[Test]
+    public function caster_rejects_a_malformed_stored_exponent(): void
+    {
+        $caster = Decimal::castUsing([]);
+        $model  = new class extends Model {};
+
+        $this->expectException(WrongDecimalFormatException::class);
+
+        $caster->get($model, 'amount', '2E-', []);
+    }
+
+    #[Test]
     #[DataProvider('invalidCastFormatProvider')]
     public function caster_rejects_invalid_decimal_formats(
         string $value,
@@ -160,7 +185,7 @@ final class DecimalCasterTest extends TestCase
         yield 'alphabetic string' => ['invalid'];
         yield 'alphanumeric string' => ['123abc'];
         yield 'multiple decimal points' => ['1.2.3'];
-        yield 'scientific notation' => ['1e5'];
+        yield 'malformed exponent' => ['1e+'];
         yield 'decimal comma' => ['123,45'];
         yield 'thousands separator' => ['1,234.56'];
         yield 'internal whitespace' => ['12 34'];

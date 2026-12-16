@@ -80,7 +80,24 @@ $product->save();
 
 ### Creation & Arithmetic
 
-You can create a Decimal from a string, integer or another Decimal.
+You can create a Decimal from a string, integer or another Decimal. Strings
+accept a signed or unsigned integer or fixed-point coefficient, optionally
+followed by `e` or `E` and a signed or unsigned integer exponent. For example,
+`Decimal::from('12.50e-1')->toString()` returns `'1.25'`.
+Scientific notation expands to a canonical fixed-point string. Arithmetic,
+Eloquent casts, and JSON serialization preserve that representation.
+
+Decimal values can exceed the native PHP integer range. For a nonzero
+coefficient, the exponent, decimal point position, scale, and fixed-point
+string length must fit in native integers. If one of these calculations exceeds
+that range, construction throws `DecimalRepresentationOverflowException`.
+A valid zero coefficient normalizes directly to `0` for any exponent.
+Malformed literals throw `WrongDecimalFormatException`.
+
+A short literal can expand into a very large string. A representable length
+does not guarantee that PHP can allocate the result or its temporary strings.
+For untrusted input, enforce limits on both the input length and the expanded
+fixed-point length before constructing a Decimal.
 
 ```php
 $val = Decimal::from('10.50');
@@ -89,8 +106,8 @@ $result = $val->plus('5.50')
               ->minus(2)  // you could also use the string "2" but using integers when
               ->times(2); // possible is a good practice because they are parsed faster
 
-echo $val; // "10.50" (original value remains unchanged)
-echo $result; // "28.00" (new Decimal instance with the result)
+echo $val; // "10.5" (original value remains unchanged)
+echo $result; // "28" (new Decimal instance with the result)
 ```
 
 Additionally, a `Decimal::zero()` static method is available for convenience.
@@ -118,7 +135,8 @@ to right.
 A literal has one or more digits (`0`–`9`), optionally followed by a decimal
 point and one or more digits. A single unary `+` or `-` may precede a literal,
 including after a binary operator (`10 - -2`). Whitespace can separate tokens,
-including a unary sign and its literal. Scientific notation, repeated unary
+including a unary sign and its literal. A scientific literal such as `1e-3`
+must keep its exponent and exponent sign together with the coefficient. Repeated unary
 signs, signed groups such as `-(2 + 3)`, implicit multiplication, and function
 calls are unsupported.
 

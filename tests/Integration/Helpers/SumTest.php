@@ -16,6 +16,16 @@ use function OriolSegura\sum;
 final class SumTest extends TestCase
 {
     #[Test]
+    public function scientific_operands_accumulate_and_compare_exactly(): void
+    {
+        $result = sum(collect(['1.25E2', '-3.5e1']), '1e-2');
+
+        self::assertSame('90.01', (string) $result);
+        self::assertTrue($result->equals('9001e-2'));
+        self::assertSame('180.02', $result->times('2e0')->toString());
+    }
+
+    #[Test]
     public function sums_an_illuminate_collection(): void
     {
         $values = new Collection([Decimal::from('10.5'), Decimal::from('-2.25'), Decimal::from('0.75')]);

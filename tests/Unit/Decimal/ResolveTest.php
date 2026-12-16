@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OriolSegura\Decimal\Tests\Unit\Decimal;
 
 use OriolSegura\Decimal\Decimal;
+use OriolSegura\Decimal\Exceptions\DecimalRepresentationOverflowException;
 use OriolSegura\Decimal\Exceptions\DivisionByZeroException;
 use OriolSegura\Decimal\Exceptions\InvalidExpressionException;
 use OriolSegura\Decimal\Exceptions\UnknownMathematicalOperatorException;
@@ -75,6 +76,7 @@ final class ResolveTest extends TestCase
         yield 'invalid syntax' => ['1 +', InvalidExpressionException::class];
         yield 'unknown operator' => ['5 ^ 3', UnknownMathematicalOperatorException::class];
         yield 'invalid decimal literal' => ['1.2.3 + 4', WrongDecimalFormatException::class];
+        yield 'unrepresentable scientific operand' => ['2 + 1e' . str_repeat('9', 400), DecimalRepresentationOverflowException::class];
         yield 'computed divisor is zero' => ['10 / (3 - 3)', DivisionByZeroException::class];
     }
 }

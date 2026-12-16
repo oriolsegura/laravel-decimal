@@ -9,6 +9,7 @@ use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Contracts\Database\Eloquent\SerializesCastableAttributes;
 use Illuminate\Database\Eloquent\Model;
 use JsonSerializable;
+use OriolSegura\Decimal\Exceptions\DecimalRepresentationOverflowException;
 use OriolSegura\Decimal\Exceptions\DivisionByZeroException;
 use OriolSegura\Decimal\Exceptions\FractionalValueException;
 use OriolSegura\Decimal\Exceptions\IntegerOverflowException;
@@ -37,6 +38,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     /**
      * Create a new Decimal instance from a string, integer, or another Decimal.
      *
+     * @throws DecimalRepresentationOverflowException
      * @throws WrongDecimalFormatException If the format is invalid.
      */
     public static function from(int|self|string $value): self
@@ -45,7 +47,11 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
             return $value;
         }
 
-        [$strValue, $scale] = self::validateAndAnalyze($value);
+        if (is_int($value)) {
+            return new self((string) $value, 0);
+        }
+
+        [$strValue, $scale] = DecimalLiteralParser::parse($value);
 
         return new self($strValue, $scale);
     }
@@ -54,6 +60,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
      * Create a new Decimal instance from a string, integer, or another Decimal.
      * Null is allowed and will return a zero-value Decimal.
      *
+     * @throws DecimalRepresentationOverflowException
      * @throws WrongDecimalFormatException If the format is invalid.
      */
     public static function parse(null|int|self|string $value): self
@@ -62,47 +69,9 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     }
 
     /**
-     * Validate and normalize a decimal into its canonical representation.
-     *
-     * @return array{numeric-string, int}
-     *
-     * @throws WrongDecimalFormatException
-     */
-    private static function validateAndAnalyze(int|string $value): array
-    {
-        if (is_int($value)) {
-            return [(string) $value, 0];
-        }
-
-        $value = trim($value);
-
-        if (! preg_match('/\A([+-]?)([0-9]+)(?:\.([0-9]+))?\z/', $value, $matches)) {
-            throw new WrongDecimalFormatException($value);
-        }
-
-        $integer  = ltrim($matches[2], '0');
-        $fraction = rtrim($matches[3] ?? '', '0');
-
-        if ($integer === '') {
-            $integer = '0';
-        }
-
-        if ($integer === '0' && $fraction === '') {
-            return ['0', 0];
-        }
-
-        $prefix = $matches[1] === '-' ? '-' : '';
-        $scale  = strlen($fraction);
-
-        /** @var numeric-string $normalized */
-        $normalized = $prefix . $integer . ($scale === 0 ? '' : '.' . $fraction);
-
-        return [$normalized, $scale];
-    }
-
-    /**
      * Resolve a mathematical expression string into a Decimal instance.
      *
+     * @throws DecimalRepresentationOverflowException
      * @throws DivisionByZeroException
      * @throws InvalidExpressionException
      * @throws UnknownMathematicalOperatorException
@@ -130,12 +99,20 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     {
         return new /** @implements CastsAttributes<Decimal, Decimal|int|string> */ class implements CastsAttributes, SerializesCastableAttributes
         {
+            /**
+             * @throws DecimalRepresentationOverflowException
+             * @throws WrongDecimalFormatException
+             */
             public function get(Model $model, string $key, mixed $value, array $attributes): null|Decimal
             {
                 // @phpstan-ignore argument.type (The factory enforces its native type at this boundary)
                 return is_null($value) ? null : Decimal::from($value);
             }
 
+            /**
+             * @throws DecimalRepresentationOverflowException
+             * @throws WrongDecimalFormatException
+             */
             public function set(Model $model, string $key, mixed $value, array $attributes): null|string
             {
                 return is_null($value) ? null : Decimal::from($value)->toString();
@@ -174,6 +151,9 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     /**
      * Return 0 if the two operands are equal, 1 if the <code>$this</code> is larger than <code>$other</code>, -1 otherwise.
+     *
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
      */
     public function cmp(int|self|string $other): int
     {
@@ -186,26 +166,46 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         );
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function compare(int|self|string $other): int
     {
         return $this->cmp($other);
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function eq(int|self|string $other): bool
     {
         return $this->cmp($other) === 0;
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function equals(int|self|string $other): bool
     {
         return $this->eq($other);
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function ne(int|self|string $other): bool
     {
         return ! $this->eq($other);
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function doesNotEqual(int|self|string $other): bool
     {
         return $this->ne($other);
@@ -213,6 +213,9 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     /**
      * @deprecated Use doesNotEqual() instead.
+     *
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
      */
     public function notEquals(int|self|string $other): bool
     {
@@ -221,47 +224,82 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     /**
      * @deprecated Use doesNotEqual() to compare values or minus() to subtract.
+     *
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
      */
     public function diff(int|self|string $other): bool
     {
         return $this->doesNotEqual($other);
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function gt(int|self|string $other): bool
     {
         return $this->cmp($other) === 1;
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function greaterThan(int|self|string $other): bool
     {
         return $this->gt($other);
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function gte(int|self|string $other): bool
     {
         return $this->cmp($other) >= 0;
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function greaterThanOrEqual(int|self|string $other): bool
     {
         return $this->gte($other);
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function lt(int|self|string $other): bool
     {
         return $this->cmp($other) === -1;
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function lessThan(int|self|string $other): bool
     {
         return $this->lt($other);
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function lte(int|self|string $other): bool
     {
         return $this->cmp($other) <= 0;
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function lessThanOrEqual(int|self|string $other): bool
     {
         return $this->lte($other);
@@ -269,6 +307,9 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     /**
      * @deprecated Use lessThanOrEqual() instead.
+     *
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
      */
     public function lessThanEqual(int|self|string $other): bool
     {
@@ -326,6 +367,10 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         return $this->isNegative();
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public static function min(int|self|string $value, int|self|string ...$values): self
     {
         $min = self::from($value);
@@ -341,6 +386,10 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         return $min;
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public static function max(int|self|string $value, int|self|string ...$values): self
     {
         $max = self::from($value);
@@ -360,6 +409,10 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     // Arithmetic Operations
     // ──────────────────────────────
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function plus(int|self|string $other, int|self|string ...$others): self
     {
         $other = self::from($other);
@@ -378,16 +431,28 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         return $result;
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function add(int|self|string $other, int|self|string ...$others): self
     {
         return $this->plus($other, ...$others);
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function sum(int|self|string $other, int|self|string ...$others): self
     {
         return $this->plus($other, ...$others);
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function minus(int|self|string $other): self
     {
         $other = self::from($other);
@@ -400,16 +465,28 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         ));
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function take(int|self|string $other): self
     {
         return $this->minus($other);
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function subtract(int|self|string $other): self
     {
         return $this->minus($other);
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function times(int|self|string $other, int|self|string ...$others): self
     {
         $other = self::from($other);
@@ -428,30 +505,24 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         return $result;
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function mul(int|self|string $other, int|self|string ...$others): self
     {
         return $this->times($other, ...$others);
     }
 
+    /**
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
+     */
     public function multiply(int|self|string $other, int|self|string ...$others): self
     {
         return $this->times($other, ...$others);
     }
 
-    /**
-     * Divide the current value by another value.
-     *
-     * When no scale is provided:
-     * - Terminating decimal expansions are represented exactly.
-     * - Non-terminating decimal expansions are rounded using
-     *   a magnitude-aware automatic scale.
-     *
-     * When a scale is explicitly provided, the result is
-     * rounded to that scale using Half-Up Rounding.
-     *
-     * @throws DivisionByZeroException
-     * @throws ScaleCannotBeNegativeException
-     */
     /**
      * Divide the current value by another value.
      *
@@ -462,8 +533,10 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
      * When a scale is explicitly provided, the result is
      * rounded using Half-Up Rounding.
      *
+     * @throws DecimalRepresentationOverflowException
      * @throws DivisionByZeroException
      * @throws ScaleCannotBeNegativeException
+     * @throws WrongDecimalFormatException
      */
     public function dividedBy(int|self|string $other, null|int $scale = null): self
     {
@@ -475,8 +548,10 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     }
 
     /**
+     * @throws DecimalRepresentationOverflowException
      * @throws DivisionByZeroException
      * @throws ScaleCannotBeNegativeException
+     * @throws WrongDecimalFormatException
      */
     public function div(int|self|string $other, null|int $scale = null): self
     {
@@ -488,7 +563,9 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
      *
      * A non-zero remainder has the same sign as the dividend.
      *
+     * @throws DecimalRepresentationOverflowException
      * @throws DivisionByZeroException
+     * @throws WrongDecimalFormatException
      */
     public function mod(int|self|string $other): self
     {
@@ -506,7 +583,9 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     }
 
     /**
+     * @throws DecimalRepresentationOverflowException
      * @throws DivisionByZeroException
+     * @throws WrongDecimalFormatException
      */
     public function modulo(int|self|string $other): self
     {
@@ -514,7 +593,9 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     }
 
     /**
+     * @throws DecimalRepresentationOverflowException
      * @throws DivisionByZeroException
+     * @throws WrongDecimalFormatException
      */
     public function remainder(int|self|string $other): self
     {
@@ -674,8 +755,6 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
 
     /**
      * Check if the value represents a whole number (has no significant decimals).
-     *
-     * Relies on validateAndAnalyze to adjust the scale correctly.
      */
     public function isInteger(): bool
     {

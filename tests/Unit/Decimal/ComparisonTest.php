@@ -67,4 +67,11 @@ final class ComparisonTest extends TestCase
             -1,
         ];
     }
+
+    #[Test]
+    public function comparison_accepts_scientific_string_operands(): void
+    {
+        self::assertTrue(Decimal::from('0.001')->equals('1e-3'));
+        self::assertTrue(Decimal::from(100)->lessThan('1e3'));
+    }
 }

@@ -94,7 +94,7 @@ final class DivisionTest extends TestCase
     #[Test]
     #[DataProvider('automaticDivisionProvider')]
     public function automatic_division_preserves_exact_values_or_rounds_half_up(
-        string $dividend,
+        int|string $dividend,
         string $divisor,
         string $expected,
     ): void {
@@ -105,10 +105,12 @@ final class DivisionTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string, string, string}>
+     * @return iterable<string, array{int|string, string, string}>
      */
     public static function automaticDivisionProvider(): iterable
     {
+        yield 'scientific divisor' => [1, '2e3', '0.0005'];
+
         yield 'round down' => [
             '1', '3', '0.333333333333',
         ];
