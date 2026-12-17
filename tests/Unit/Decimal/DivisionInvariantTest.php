@@ -37,6 +37,16 @@ final class DivisionInvariantTest extends TestCase
 
         yield 'power of two' => ['1', $twoTo128, '0.' . str_repeat('0', 38) . $fiveTo128, 128];
         yield 'power of five' => ['-1', $fiveTo128, '-0.' . str_repeat('0', 89) . $twoTo128, 128];
+        yield 'power of two exceeds power of five' => ['1', '200', '0.005', 3];
+        yield 'two negative operands with mixed factors' => ['-1', '-320', '0.003125', 6];
+        yield 'power of five exceeds power of two' => ['1', '1250', '0.0008', 4];
+        yield 'negative divisor with mixed factors' => ['1', '-12800', '-0.000078125', 9];
+
+        // 2^128 * 5^64 = 2^64 * 10^64. Its reciprocal is 5^64 / 10^128.
+        yield 'large unequal multiplicities of two and five' => [
+            '1', '18446744073709551616e64',
+            '0.' . str_repeat('0', 83) . '542101086242752217003726400434970855712890625', 128,
+        ];
         yield 'power of ten across a 400 digit magnitude gap' => [
             '1e-200', '1e200', '0.' . str_repeat('0', 399) . '1', 400,
         ];
@@ -45,6 +55,9 @@ final class DivisionInvariantTest extends TestCase
         ];
         yield 'large quotient with a fractional part' => [
             '2' . str_repeat('0', 100) . '.25', '2', '1' . str_repeat('0', 100) . '.125', 3,
+        ];
+        yield 'large negative quotient with a fractional part' => [
+            '2' . str_repeat('0', 100) . '.25', '-2', '-1' . str_repeat('0', 100) . '.125', 3,
         ];
     }
 
@@ -74,8 +87,31 @@ final class DivisionInvariantTest extends TestCase
         yield 'large repeating quotient keeps twelve fractional digits' => [
             '1e100', '3', str_repeat('3', 100) . '.' . str_repeat('3', 12), 12,
         ];
-        yield 'operand scale dominates minimum significant digits' => [
+        yield 'dividend scale dominates minimum significant digits' => [
             '1.' . str_repeat('0', 99) . '1', '3', '0.' . str_repeat('3', 99) . '4', 100,
+        ];
+        yield 'divisor scale dominates minimum significant digits' => [
+            '1', '3.00000000000000001', '0.33333333333333333', 17,
+        ];
+        yield 'odd factor remains after removing a large power of two' => [
+            '1', '1020847100762815390390123822295304634368', // 3 × 2^128
+            '0.' . str_repeat('0', 39) . '979578625685', 51,
+        ];
+        yield 'odd factor remains after removing a large power of five' => [
+            '1', '2057115113939003138945288940138929936182664724351153162640315485987230204045772552490234375', // 7 × 5^128
+            '0.' . str_repeat('0', 90) . '48611766703', 101, // The 102-place result ends in zero.
+        ];
+        yield 'repeating quotient below a power of ten needs one more fractional place' => [
+            '29', '3e20', '0.' . str_repeat('0', 19) . '966666666667', 31,
+        ];
+        yield 'repeating quotient above a power of ten needs one fewer fractional place' => [
+            '31', '3e20', '0.' . str_repeat('0', 18) . '103333333333', 30,
+        ];
+        yield 'automatic rounding carries across a power of ten and removes fractional padding' => [
+            '29999999999999', '3e33', '0.' . str_repeat('0', 19) . '1', 20,
+        ];
+        yield 'small positive repeating quotient rounds up' => [
+            '2e-100', '3e100', '0.' . str_repeat('0', 200) . '666666666667', 212,
         ];
         yield 'small repeating quotient rounds up symmetrically for a negative divisor' => [
             '2e-100', '-3e100', '-0.' . str_repeat('0', 200) . '666666666667', 212,
@@ -134,11 +170,21 @@ final class DivisionInvariantTest extends TestCase
         yield 'scientific divisor requires significant digits far below one' => [
             '1', '3e100', '1', '3' . str_repeat('0', 100), null, '0.' . str_repeat('0', 100) . str_repeat('3', 12), 112,
         ];
+        $midpointDividend = '1' . str_repeat('9', 60) . '.99';
+        $roundedMidpoint  = '1' . str_repeat('0', 60);
+
         yield 'explicit midpoint carries across a large power of ten' => [
-            '1' . str_repeat('9', 60) . '.99e0', '2e0', '1' . str_repeat('9', 60) . '.99', '2',
-            2, '1' . str_repeat('0', 60), 0,
+            $midpointDividend . 'e0', '2e0', $midpointDividend, '2', 2, $roundedMidpoint, 0,
+        ];
+        yield 'explicit negative midpoint carries away from zero across a large power of ten' => [
+            $midpointDividend . 'e0', '-2e0', $midpointDividend, '-2', 2, '-' . $roundedMidpoint, 0,
         ];
         yield 'explicit half-up rounds a negative repeating quotient' => ['-2e-5', '3e0', '-0.00002', '3', 8, '-0.00000667', 8];
+        yield 'explicit half-up with a negative repeating divisor' => ['2e-5', '-3e0', '0.00002', '-3', 8, '-0.00000667', 8];
+        yield 'explicit half-up with two negative operands' => ['-2e-5', '-3e0', '-0.00002', '-3', 8, '0.00000667', 8];
+        yield 'explicit scale rounds a tiny repeating quotient to canonical zero' => [
+            '1e-100', '3', '0.' . str_repeat('0', 99) . '1', '3', 100, '0', 0,
+        ];
     }
 
     #[Test]
