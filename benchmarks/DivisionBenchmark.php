@@ -121,6 +121,9 @@ final class DivisionBenchmark
         yield '1 / 40' => ['left' => '1', 'right' => '40', 'scale' => 3];
         yield '100 / 4' => ['left' => '100', 'right' => '4', 'scale' => 0];
         yield '100 / 7' => ['left' => '100', 'right' => '7', 'scale' => 12];
+        yield 'reciprocal of 2^8' => ['left' => '1', 'right' => '256', 'scale' => 8];
+        yield 'reciprocal of 5^8' => ['left' => '1', 'right' => '390625', 'scale' => 8];
+        yield 'unequal powers of two and five' => ['left' => '1', 'right' => '12800', 'scale' => 9];
     }
 
     /** @return iterable<string, DivisionCase> */
@@ -142,6 +145,17 @@ final class DivisionBenchmark
             ];
             yield "power of two {$size}" => ['left' => '1', 'right' => bcpow('2', (string) $size, 0), 'scale' => $size];
             yield "power of five {$size}" => ['left' => '1', 'right' => bcpow('5', (string) $size, 0), 'scale' => $size];
+            $half = intdiv($size, 2);
+
+            yield "mixed factors {$size}" => [
+                'left' => '1', 'right' => bcpow('2', (string) $half, 0) . 'e' . $half, 'scale' => $size,
+            ];
+            $withTwos  = bcmul('3', bcpow('2', (string) $size, 0), 0);
+            $withFives = bcmul('7', bcpow('5', (string) $size, 0), 0);
+
+            // These denominators lie strictly between powers of ten, so the reciprocal's exponent is minus their length.
+            yield "repeating with twos {$size}" => ['left' => '1', 'right' => $withTwos, 'scale' => strlen($withTwos) + 11];
+            yield "repeating with fives {$size}" => ['left' => '1', 'right' => $withFives, 'scale' => strlen($withFives) + 11];
             yield "power of ten {$size}" => ['left' => '1e-' . $size, 'right' => '1e' . $size, 'scale' => 2 * $size];
             yield "small repeat {$size}" => ['left' => '1e-' . $size, 'right' => '3e' . $size, 'scale' => 2 * $size + 12];
             yield "canceling exponents {$size}" => ['left' => '6e' . $size, 'right' => '7e' . $size, 'scale' => 12];
