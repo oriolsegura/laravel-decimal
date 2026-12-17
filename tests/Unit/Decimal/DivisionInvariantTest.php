@@ -37,6 +37,16 @@ final class DivisionInvariantTest extends TestCase
 
         yield 'power of two' => ['1', $twoTo128, '0.' . str_repeat('0', 38) . $fiveTo128, 128];
         yield 'power of five' => ['-1', $fiveTo128, '-0.' . str_repeat('0', 89) . $twoTo128, 128];
+
+        // At the second block boundary, automatic rounding would lose digits for either prime.
+        foreach ([63, 64, 65] as $exponent) {
+            $twos  = bcpow('2', (string) $exponent, 0);
+            $fives = bcpow('5', (string) $exponent, 0);
+
+            yield "reciprocal of 2^{$exponent}" => ['1', $twos, '0.' . str_pad($fives, $exponent, '0', STR_PAD_LEFT), $exponent];
+            yield "reciprocal of 5^{$exponent}" => ['1', $fives, '0.' . str_pad($twos, $exponent, '0', STR_PAD_LEFT), $exponent];
+        }
+
         yield 'power of two exceeds power of five' => ['1', '200', '0.005', 3];
         yield 'two negative operands with mixed factors' => ['-1', '-320', '0.003125', 6];
         yield 'power of five exceeds power of two' => ['1', '1250', '0.0008', 4];
@@ -100,6 +110,14 @@ final class DivisionInvariantTest extends TestCase
         yield 'odd factor remains after removing a large power of five' => [
             '1', '2057115113939003138945288940138929936182664724351153162640315485987230204045772552490234375', // 7 × 5^128
             '0.' . str_repeat('0', 90) . '48611766703', 101, // The 102-place result ends in zero.
+        ];
+        yield 'even denominator above the block power still repeats' => [
+            '1', '4294967298', // 2^32 + 2
+            '0.000000000232830643545', 21,
+        ];
+        yield 'denominator above the block power of five still repeats' => [
+            '1', '23383064365386962890635', // 5^32 + 10^20 + 10
+            '0.' . str_repeat('0', 22) . '427659944126', 34,
         ];
         yield 'repeating quotient below a power of ten needs one more fractional place' => [
             '29', '3e20', '0.' . str_repeat('0', 19) . '966666666667', 31,

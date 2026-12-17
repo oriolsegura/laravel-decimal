@@ -17,6 +17,12 @@ use const OriolSegura\DIV_SCALE;
  */
 final class DecimalDivider
 {
+    private const FACTOR_BLOCK_SIZE = 32;
+
+    private const TWO_FACTOR_BLOCK = '4294967296'; // 2^32
+
+    private const FIVE_FACTOR_BLOCK = '23283064365386962890625'; // 5^32
+
     /**
      * Divide two decimal values.
      *
@@ -141,8 +147,15 @@ final class DecimalDivider
         $remaining = rtrim($denominator, characters: '0');
         $tens      = strlen($denominator) - strlen($remaining);
 
-        [$remaining, $twos]  = $this->extractPrimeFactors($remaining, '2');
-        [$remaining, $fives] = $this->extractPrimeFactors($remaining, '5');
+        // A coefficient without a trailing zero cannot contain both factors.
+        $lastDigit = $remaining[-1];
+        $exponent  = 0;
+
+        if (str_contains('02468', $lastDigit)) {
+            [$remaining, $exponent] = $this->extractPrimeFactors($remaining, '2', '02468', self::TWO_FACTOR_BLOCK);
+        } elseif ($lastDigit === '5') {
+            [$remaining, $exponent] = $this->extractPrimeFactors($remaining, '5', '05', self::FIVE_FACTOR_BLOCK);
+        }
 
         if ($remaining !== '1') {
             return null;
@@ -150,7 +163,7 @@ final class DecimalDivider
 
         return max(
             0,
-            $tens + max($twos, $fives)
+            $tens + $exponent
             + $dividend->getScale()
             - $divisor->getScale(),
         );
@@ -264,21 +277,30 @@ final class DecimalDivider
     }
 
     /**
-     * Remove all occurrences of a prime factor from a
-     * positive integer.
+     * Remove all occurrences of two or five from a positive integer.
      *
-     * Return the remaining integer and the multiplicity
-     * of the extracted prime factor.
+     * Each exact division preserves original = remaining × prime^exponent.
      *
+     * @param  string  $divisibleDigits  Final digits divisible by the prime
+     * @param  numeric-string  $block  The prime raised to FACTOR_BLOCK_SIZE
      * @return array{string, int}
      */
     private function extractPrimeFactors(
         string $value,
         string $prime,
+        string $divisibleDigits,
+        string $block,
     ): array {
-        $exponent = 0;
+        /** @var int $exponent */
+        $exponent    = 0;
+        $blockLength = strlen($block);
 
-        while (bcmod($value, $prime, scale: 0) === '0') {
+        while (strlen($value) >= $blockLength && bcmod($value, $block, scale: 0) === '0') {
+            $value = bcdiv($value, $block, scale: 0);
+            $exponent += self::FACTOR_BLOCK_SIZE;
+        }
+
+        while (str_contains($divisibleDigits, $value[-1])) {
             $value = bcdiv($value, $prime, scale: 0);
             $exponent++;
         }
