@@ -66,6 +66,7 @@ final class DivisionTest extends TestCase
 
         $result = $d->dividedBy(1, scale: 2);
         self::assertSame('10.56', (string) $result);
+        self::assertSame(2, $result->getScale());
     }
 
     #[Test]
@@ -284,7 +285,10 @@ final class DivisionTest extends TestCase
     #[DataProvider('explicitDivisionProvider')]
     public function explicit_scale_rounds_half_up(string $value, string $divisor, int $scale, string $expected): void
     {
-        self::assertSame($expected, Decimal::from($value)->dividedBy($divisor, $scale)->toString());
+        $result = Decimal::from($value)->dividedBy($divisor, $scale);
+
+        self::assertSame($expected, $result->toString());
+        self::assertSame(strlen(explode('.', $expected, 2)[1] ?? ''), $result->getScale());
     }
 
     /**

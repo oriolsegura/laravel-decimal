@@ -19,6 +19,10 @@ coverage/
 infection/
 test-matrix.log
 
+# PHPBench
+/.phpbench/
+/phpbench.local.json
+
 # Laravel specific
 .env
 .env.*.backup
