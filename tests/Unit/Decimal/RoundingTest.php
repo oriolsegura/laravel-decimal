@@ -86,6 +86,10 @@ final class RoundingTest extends TestCase
         yield 'default scale' => ['10.55', [], '11'];
         yield 'fraction beyond float precision' => ['10.000000000000000000000000000000000000001', [0], '11'];
         yield 'one fractional digit' => ['10.55', [1], '10.6'];
+        yield 'integer increment beyond double precision' => ['9007199254740992.1', [0], '9007199254740993'];
+        yield 'integer carry beyond native integer range' => ['99999999999999999999.1', [0], '100000000000000000000'];
+        yield 'fractional increment beyond double precision' => ['1.00000000000000000001', [19], '1.0000000000000000001'];
+        yield 'fractional carry into integer' => ['0.99999999999999999999', [19], '1'];
     }
 
     /**
@@ -113,6 +117,10 @@ final class RoundingTest extends TestCase
         yield 'negative fraction smaller than the scale increment' => ['-0.001', ['scale' => 2], '-0.01'];
         yield 'exact value at the requested scale' => ['-12.34', ['scale' => 2], '-12.34'];
         yield 'requested scale exceeds input scale' => ['12.3', ['scale' => 4], '12.3'];
+        yield 'integer decrement beyond double precision' => ['-9007199254740992.1', [0], '-9007199254740993'];
+        yield 'integer carry beyond native integer range' => ['-99999999999999999999.1', [0], '-100000000000000000000'];
+        yield 'fractional decrement beyond double precision' => ['-1.00000000000000000001', [19], '-1.0000000000000000001'];
+        yield 'fractional carry into integer' => ['-0.99999999999999999999', [19], '-1'];
     }
 
     #[Test]
