@@ -1,0 +1,146 @@
+name: Database Integration
+
+on:
+  pull_request:
+    branches:
+      - master
+      - dev
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database:
+    name: ${{ matrix.database }} / PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, mysql, mariadb, pgsql]
+        php: ['8.2', '8.6']
+        include:
+          - php: '8.2'
+            laravel: '11'
+            testbench: '9.0'
+          - php: '8.6'
+            laravel: '13'
+            testbench: '11.0'
+
+    services:
+      mysql:
+        image: ${{ matrix.database == 'mysql' && 'mysql:8.4' || '' }}
+        env:
+          MYSQL_ROOT_PASSWORD: decimal-root
+          MYSQL_DATABASE: decimal
+          MYSQL_USER: decimal
+          MYSQL_PASSWORD: decimal
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+      mariadb:
+        image: ${{ matrix.database == 'mariadb' && 'mariadb:11.4' || '' }}
+        env:
+          MARIADB_ROOT_PASSWORD: decimal-root
+          MARIADB_DATABASE: decimal
+          MARIADB_USER: decimal
+          MARIADB_PASSWORD: decimal
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+      pgsql:
+        image: ${{ matrix.database == 'pgsql' && 'postgres:17' || '' }}
+        env:
+          POSTGRES_DB: decimal
+          POSTGRES_USER: decimal
+          POSTGRES_PASSWORD: decimal
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd="pg_isready -h 127.0.0.1 -U decimal -d decimal"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: bcmath, mbstring, pdo_sqlite, pdo_mysql, pdo_pgsql
+          coverage: none
+          tools: composer:v2
+
+      - name: Remove unrelated development dependencies
+        run: |
+          composer remove --dev \
+            laravel/pint \
+            infection/infection \
+            phpbench/phpbench \
+            phpstan/phpstan \
+            larastan/larastan \
+            --no-update \
+            --no-interaction
+
+      - name: Force Laravel and Testbench versions
+        run: |
+          composer require --dev \
+            "laravel/framework:^${{ matrix.laravel }}.0" \
+            "orchestra/testbench:^${{ matrix.testbench }}" \
+            --no-update \
+            --no-interaction
+
+      - name: Allow legacy Laravel dependencies
+        if: matrix.laravel == '11'
+        run: composer config policy.advisories.block false
+
+      - name: Install dependencies
+        run: |
+          composer update \
+            --prefer-dist \
+            --prefer-stable \
+            --no-interaction \
+            --no-progress
+
+      - name: Execute Eloquent integration tests
+        env:
+          DECIMAL_TEST_DB_DRIVER: ${{ matrix.database }}
+          DECIMAL_TEST_DB_HOST: 127.0.0.1
+          DECIMAL_TEST_DB_DATABASE: ${{ matrix.database == 'sqlite' && ':memory:' || 'decimal' }}
+          DECIMAL_TEST_DB_USERNAME: decimal
+          DECIMAL_TEST_DB_PASSWORD: decimal
+          DECIMAL_TEST_DB_PORT: ${{ job.services[matrix.database].ports[matrix.database == 'pgsql' && '5432' || '3306'] }}
+        run: vendor/bin/phpunit --no-coverage tests/Integration/Eloquent
+
+  database-integration-passed:
+    name: Database Integration passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    needs: database
+    if: always()
+
+    steps:
+      - name: Verify matrix results
+        env:
+          MATRIX_RESULT: ${{ needs.database.result }}
+        run: |
+          if [ "$MATRIX_RESULT" != "success" ]; then
+            echo "Database integration matrix did not pass: $MATRIX_RESULT"
+            exit 1
+          fi
+
+          echo "All database integration jobs passed successfully."
