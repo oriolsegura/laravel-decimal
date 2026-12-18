@@ -36,9 +36,10 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     ) {}
 
     /**
-     * Create a new Decimal instance from a string, integer, or another Decimal.
+     * Create a Decimal from an integer or a fixed-point or scientific literal.
+     * An existing Decimal is returned as-is.
      *
-     * @throws DecimalRepresentationOverflowException
+     * @throws DecimalRepresentationOverflowException If the literal exceeds fixed-point representation limits.
      * @throws WrongDecimalFormatException If the format is invalid.
      */
     public static function from(int|self|string $value): self
@@ -57,10 +58,9 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     }
 
     /**
-     * Create a new Decimal instance from a string, integer, or another Decimal.
-     * Null is allowed and will return a zero-value Decimal.
+     * Create a Decimal from the same inputs as from(), or return zero for null.
      *
-     * @throws DecimalRepresentationOverflowException
+     * @throws DecimalRepresentationOverflowException If the literal exceeds fixed-point representation limits.
      * @throws WrongDecimalFormatException If the format is invalid.
      */
     public static function parse(null|int|self|string $value): self
@@ -91,8 +91,9 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     }
 
     /**
-     * Get the caster class to use when casting from / to this cast target.
+     * Return the Eloquent caster for this value object. The cast has no options.
      *
+     * @param  array<array-key, mixed>  $arguments  Arguments supplied by Eloquent
      * @return CastsAttributes<Decimal, Decimal|int|string>&SerializesCastableAttributes
      */
     public static function castUsing(array $arguments): CastsAttributes
@@ -100,6 +101,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         return new /** @implements CastsAttributes<Decimal, Decimal|int|string> */ class implements CastsAttributes, SerializesCastableAttributes
         {
             /**
+             * @throws \TypeError If the stored value is outside the accepted input types.
              * @throws DecimalRepresentationOverflowException
              * @throws WrongDecimalFormatException
              */
@@ -110,6 +112,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
             }
 
             /**
+             * @throws \TypeError If the assigned value is outside the accepted input types.
              * @throws DecimalRepresentationOverflowException
              * @throws WrongDecimalFormatException
              */
@@ -126,11 +129,13 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
         };
     }
 
+    /** Return the canonical fixed-point string. */
     public function __toString(): string
     {
         return $this->value;
     }
 
+    /** Return the canonical fixed-point string for JSON encoding. */
     public function jsonSerialize(): string
     {
         return $this->value;
@@ -140,6 +145,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     // Accessors
     // ──────────────────────────────
 
+    /** Return the number of fractional digits in the canonical value. */
     public function getScale(): int
     {
         return $this->scale;
@@ -526,12 +532,11 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     /**
      * Divide the current value by another value.
      *
-     * When no scale is provided, terminating decimal expansions
-     * are represented exactly and non-terminating expansions
-     * are rounded using a magnitude-aware automatic scale.
-     *
-     * When a scale is explicitly provided, the result is
-     * rounded using Half-Up Rounding.
+     * Automatic division preserves terminating quotients exactly. For a repeating
+     * quotient, the calculation scale accounts for both operand scales, the
+     * minimum fractional scale and the minimum significant-digit precision.
+     * A non-negative explicit scale selects the rounding scale. Rounded results
+     * use Half-Up Rounding. The returned Decimal uses its normalized scale.
      *
      * @throws DecimalRepresentationOverflowException
      * @throws DivisionByZeroException
@@ -781,9 +786,8 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     }
 
     /**
-     * Convert the value to a native PHP float.
-     *
-     * @warning Precision is likely to be lost due to IEEE 754 limitations. It may overflow or underflow for very large or very small values.
+     * Convert to a native PHP float. This conversion can lose precision,
+     * overflow to infinity or underflow to zero.
      */
     public function toFloat(): float
     {
@@ -791,7 +795,7 @@ final readonly class Decimal implements Castable, JsonSerializable, Stringable
     }
 
     /**
-     * Converts the value to a native PHP string.
+     * Return the canonical fixed-point string.
      *
      * @return numeric-string
      */
