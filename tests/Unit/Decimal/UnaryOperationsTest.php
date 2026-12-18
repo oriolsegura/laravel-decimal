@@ -28,4 +28,17 @@ final class UnaryOperationsTest extends TestCase
         yield 'zero' => ['0', '0'];
         yield 'negative zero' => ['-0', '0'];
     }
+
+    #[Test]
+    public function negating_zero_preserves_the_original_instance(): void
+    {
+        $zero = Decimal::zero();
+
+        $negated = $zero->negate();
+
+        self::assertTrue($negated->isZero());
+        self::assertSame('0', $negated->toString());
+        self::assertSame(0, $negated->getScale());
+        self::assertSame($zero, $negated);
+    }
 }
