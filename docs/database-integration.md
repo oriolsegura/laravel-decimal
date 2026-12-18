@@ -2,8 +2,6 @@
 
 The database workflow runs the same Eloquent suite against SQLite, MySQL 8.4,
 MariaDB 11.4, and PostgreSQL 17 on PHP 8.2 / Laravel 11 and PHP 8.6 / Laravel 13.
-After the workflow first reports on GitHub, add `Database Integration passed`
-to the required status checks in the `dev` and `master` rulesets.
 
 ## Storage recommendations
 
