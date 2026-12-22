@@ -4,7 +4,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-PHP_VERSIONS=("8.2" "8.3" "8.4" "8.5")
+PHP_VERSIONS=("8.2" "8.3" "8.4" "8.5" "8.6")
 LARAVEL_VERSIONS=("11" "12" "13")
 
 LOG_FILE="$PWD/test-matrix.log"
@@ -31,7 +31,7 @@ START_TIME=$SECONDS
 # Determine whether a combination is supported
 is_supported() {
     case "$1:$2" in
-        8.2:13|8.5:11) return 1 ;;
+        8.2:13|8.5:11|8.6:11|8.6:12) return 1 ;;
         *) return 0 ;;
     esac
 }

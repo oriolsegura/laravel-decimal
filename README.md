@@ -9,40 +9,19 @@
 [![Mutation testing badge](https://img.shields.io/endpoint?style=flat-square&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2Foriolsegura%2Flaravel-decimal%2Fmaster)](https://dashboard.stryker-mutator.io/reports/github.com/oriolsegura/laravel-decimal/master)
 [![Total Downloads](https://img.shields.io/packagist/dt/oriolsegura/laravel-decimal.svg?style=flat-square)](https://packagist.org/packages/oriolsegura/laravel-decimal)
 
-**A lightweight, immutable Value Object for high-precision decimal arithmetic in Laravel.**
+**Immutable, arbitrary-precision decimal arithmetic for Laravel.** Laravel Decimal uses BCMath for exact decimal calculations and integrates with Eloquent attribute casting.
 
-Uses `bcmath` internally to guarantee numerical correctness — essential for financial applications where floating-point errors are unacceptable.
+## Features
 
-## 🚀 Why This Package Matters
+- Exact arithmetic and comparisons with integer, fixed-point, and scientific notation inputs.
+- Exact terminating division, configurable automatic precision, and Half-Up Rounding.
+- Mathematical expression evaluation and collection summation.
+- Canonical decimal strings for Eloquent casting and JSON serialization.
 
-Floating-point arithmetic is fundamentally imprecise. This library solves that problem cleanly:
+## Requirements
 
-- **Financial-grade precision**: Perfect for money, pricing, accounting, and market data.
-- **Immutable & Type-Safe**: Designed with Value Object principles in mind.
-- **Production-focused**: Built with rigorous quality practices.
-
-Featured on [Laravel News](https://laravel-news.com).
-
-### Quality & Correctness Pipeline
-- **Mutation Testing** with [Infection](https://github.com/infection/infection).
-
-## ⚠️ The Problem with Floats
-
-Floating-point arithmetic is not precise because IEEE 754 standard cannot represent all decimal fractions exactly.
-
-Some examples of this issue:
-
-```php
-echo sprintf("%.17f", 0.1 + 0.2); // 0.30000000000000004 ❌
-
-echo var_dump(0.3 === (0.1 + 0.2)); // bool(false) ❌
-````
-
-## 🛠️ Requirements
-
-- PHP 8.2+
-- Laravel 11.0+ / 12.0+ / 13.0+
-- `ext-bcmath`
+- PHP 8.2 or later in the PHP 8.x series and `ext-bcmath`.
+- Laravel 11, 12, or 13 with a compatible PHP version.
 
 ## Installation
 
@@ -50,9 +29,15 @@ echo var_dump(0.3 === (0.1 + 0.2)); // bool(false) ❌
 composer require oriolsegura/laravel-decimal
 ```
 
-## Eloquent Integration
+## Arithmetic
 
-This package shines when used with Eloquent models. You can store values as precise decimals (or strings) in your database and work with Decimal objects automatically in your code.
+```php
+use OriolSegura\Decimal\Decimal;
+
+echo Decimal::from('0.1')->plus('0.2')->toString(); // '0.3'
+```
+
+## Eloquent integration
 
 ```php
 use Illuminate\Database\Eloquent\Model;
@@ -61,129 +46,21 @@ use OriolSegura\Decimal\Decimal;
 class Product extends Model
 {
     protected $casts = [
-        'price' => Decimal::class, // <-- Automatic casting
+        'price' => Decimal::class,
     ];
 }
 
+$product = new Product;
+$product->price = '19.99';
+$product->price = $product->price->plus('5.50');
 
-// Enjoy seamless precision!
-
-$product = Product::create([
-    'price' => '19.99',
-]);
-
-$product->price = $product->price->add('5.50');
-$product->save();
+echo $product->price->toString(); // '25.49'
 ```
 
-## Usage Highlights
+## Documentation
 
-### Creation & Arithmetic
-
-You can create a Decimal from a string, integer or another Decimal.
-
-```php
-$val = Decimal::from('10.50');
-
-$result = $val->plus('5.50')
-              ->minus(2)  // you could also use the string "2" but using integers when
-              ->times(2); // possible is a good practice because they are parsed faster
-
-echo $val; // "10.50" (original value remains unchanged)
-echo $result; // "28.00" (new Decimal instance with the result)
-```
-
-Additionally, a `Decimal::zero()` static method is available for convenience.
-
-### Safe Expression Evaluator
-
-Laravel Decimal includes a robust, zero-dependency mathematical expression parser based on the [Shunting yard algorithm](https://en.wikipedia.org/wiki/Shunting_yard_algorithm).
-
-```php
-echo Decimal::resolve('(10.5 + 2) * -1.5 / 2'); // '-9.375'
-```
-
-Thanks to the `__toString()` implementation, you can even interpolate existing Decimal instances directly into your expression strings for ultimate readability:
-
-```php
-$base    = Decimal::from('100');
-$taxRate = Decimal::from('0.21');
-
-echo Decimal::resolve("$base + ($base * $taxRate)"); // '121'
-```
-
-### Division & Rounding
-
-By default, division uses an automatic scale equal to the maximum of the two operands scales, ensuring this is also at least 12 decimal places to ensure precision. But you can also provide a `$scale` parameter to specify the number of decimal places in the result.
-
-```php
-echo Decimal::from(2)->div(3, scale: 2); // "0.67"
-```
-
-### All Supported Methods
-
-These are the implemented methods for arithmetic operations:
-
-- `plus(self|int|string $other, self|int|string ...$others)` (aliases: `add`, `sum`)
-- `minus(self|int|string $other)` (aliases: `take`, `subtract`)
-- `times(self|int|string $other, self|int|string ...$others)` (aliases: `mul`, `multiply`)
-- `dividedBy(self|int|string $other, int|null $scale = null)` (alias: `div`)
-- `inverse(null|int $scale = null)` (aliases: `inv`, `reciprocal`)
-- `mod(self|int|string $other)` (aliases: `modulo`, `remainder`)
-- `negate()` (alias: `neg`)
-- `abs()`
-
-And these are the implemented methods for comparisons:
-
-- `cmp(self|int|string $other)` (alias: `compare`)
-- `eq(self|int|string $other)` (alias: `equals`)
-- `ne(self|int|string $other)` (aliases: `notEquals`, `diff`)
-- `gt(self|int|string $other)` (alias: `greaterThan`)
-- `gte(self|int|string $other)` (alias: `greaterThanOrEqual`)
-- `lt(self|int|string $other)` (alias: `lessThan`)
-- `lte(self|int|string $other)` (alias: `lessThanOrEqual`)
-- `isZero()`
-- `isPositive()`
-- `isNegative()`
-- `isStrictlyPositive()`
-- `isStrictlyNegative()`
-- static: `min(self|int|string $other, self|int|string ...$values)`
-- static: `max(self|int|string $other, self|int|string ...$values)`
-
-Support is also given for truncation and rounding:
-
-- `truncate(int $scale = 0)`
-- `round(int $scale = 0)`
-- `roundUp(int $scale = 0)`
-- `floor()`
-- `ceil()`
-
-### Operate with Collections
-
-Both the sum and multiplication methods leverage PHP's variadic arguments, making them incredibly easy to apply to collections:
-
-```php
-$sum = $initial->sum(...$collection->pluck('value'));
-// or if no initial value is needed:
-$sum = Decimal::zero()->sum(...$collection->pluck('value'));
-```
-
-This clean syntax completely replaces the traditional, much more verbose `reduce` pattern:
-
-```php
-$sum = $collection->reduce(function (Decimal $carry, $item): Decimal {
-    return $carry->plus($item->value);
-}, initial: $initial);
-```
-
-Which can be even simpler thanks to the helper function:
-
-```php
-use function OriolSegura\sum;
-$sum = sum($collection->pluck('value'));
-$sum = sum($collection->pluck('value'), initial: 64);
-```
+See the [official GitHub Wiki](https://github.com/oriolsegura/laravel-decimal/wiki) for usage, the API reference, mathematical guarantees and limitations, database storage, migration, and development.
 
 ## License
 
-This package is open-sourced software licensed under the [MIT license](LICENSE).
+Laravel Decimal is open-source software licensed under the [MIT license](LICENSE).

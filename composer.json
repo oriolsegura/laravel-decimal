@@ -25,20 +25,26 @@
         "illuminate/database": "^11.0 || ^12.0 || ^13.0"
     },
     "require-dev": {
+        "ext-mbstring": "*",
         "infection/infection": "^0.35.16",
         "laravel/pint": "^1.32",
         "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
-        "phpunit/phpunit": "^10.0 || ^11.0 || ^12.0 || ^13.0"
+        "phpunit/phpunit": "^10.0 || ^11.0 || ^12.0 || ^13.0",
+        "phpstan/phpstan": "^2.1",
+        "larastan/larastan": "^3.0",
+        "phpbench/phpbench": "^1.7"
     },
     "scripts": {
+        "benchmark": "vendor/bin/phpbench run --report=aggregate",
         "test": "vendor/bin/phpunit",
         "test-f": "vendor/bin/phpunit --filter",
-        "test-c": "vendor/bin/phpunit --coverage-text",
-        "test-c-html": "vendor/bin/phpunit --coverage-html coverage-report/",
+        "test-c": "@php -d pcov.directory=. vendor/bin/phpunit --coverage-text",
+        "test-c-html": "@php -d pcov.directory=. vendor/bin/phpunit --coverage-html coverage-report/",
         "test-i": "vendor/bin/infection --ansi",
         "test-matrix": "bash scripts/test-matrix.sh",
         "format": "vendor/bin/pint --ansi",
-        "lint": "vendor/bin/pint --test --ansi"
+        "lint": "vendor/bin/pint --test --ansi",
+        "analyse": "vendor/bin/phpstan analyse --memory-limit=1G --ansi"
     },
     "autoload": {
         "psr-4": {

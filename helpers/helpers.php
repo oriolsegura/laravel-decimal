@@ -6,22 +6,46 @@ namespace OriolSegura;
 
 use Illuminate\Contracts\Support\Arrayable;
 use OriolSegura\Decimal\Decimal;
+use OriolSegura\Decimal\Exceptions\DecimalRepresentationOverflowException;
+use OriolSegura\Decimal\Exceptions\WrongDecimalFormatException;
 
 if (! function_exists(__NAMESPACE__ . '\\sum')) {
     /**
-     * Helper function to reduce a list of items by addition.
+     * Add the values to the initial decimal, ignoring their keys.
+     *
+     * @template TKey of array-key
+     * @template TValue of Decimal|int|string
+     *
+     * @param  array<TKey, TValue>|Arrayable<TKey, TValue>  $values
+     *
+     * @throws DecimalRepresentationOverflowException
+     * @throws WrongDecimalFormatException
      */
-    function sum(array|Arrayable $values, Decimal|int|string|null $initial = null): Decimal
+    function sum(array|Arrayable $values, null|Decimal|int|string $initial = null): Decimal
     {
         $items = $values instanceof Arrayable ? $values->toArray() : $values;
+        $total = Decimal::parse($initial);
 
-        return Decimal::parse($initial)->sum(...$items);
+        foreach ($items as $item) {
+            $total = $total->plus($item);
+        }
+
+        return $total;
     }
+}
+
+if (! defined(__NAMESPACE__ . '\\DIV_PRECISION')) {
+    /**
+     * Minimum significant-digit precision for automatic
+     * division of non-terminating decimal quotients.
+     */
+    define(__NAMESPACE__ . '\\DIV_PRECISION', 12);
 }
 
 if (! defined(__NAMESPACE__ . '\\DIV_SCALE')) {
     /**
-     * Minimum scale used for Decimal divisions.
+     * Minimum fractional scale for automatic
+     * division of non-terminating decimal quotients.
      */
     define(__NAMESPACE__ . '\\DIV_SCALE', 12);
 }

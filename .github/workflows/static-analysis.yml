@@ -1,0 +1,56 @@
+name: Static Analysis
+
+on:
+  pull_request:
+    branches:
+      - master
+      - dev
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: static-analysis-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-analysis:
+    name: Static Analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: bcmath, mbstring, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+
+      - name: Configure Laravel version
+        run: |
+          composer require --no-update \
+            "illuminate/contracts:^13.0" \
+            "illuminate/database:^13.0"
+
+          composer require --dev --no-update \
+            "orchestra/testbench:^11.0"
+
+      - name: Install dependencies
+        run: |
+          composer update \
+            --prefer-dist \
+            --prefer-stable \
+            --no-interaction \
+            --no-progress
+
+      - name: Analyse PHP types
+        run: composer analyse
